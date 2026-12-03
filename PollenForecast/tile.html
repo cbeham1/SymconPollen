@@ -5,17 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{--l0:#8a96a3;--l1:#7bc96f;--l2:#f1c40f;--l3:#e67e22;--l4:#e74c3c;--calm:#5fb37a}
-.pt{--fg:#e8edf2;--sub:#9aa5b1;--box:rgba(255,255,255,.045);--box2:rgba(255,255,255,.07);--line:rgba(255,255,255,.09);--seg:rgba(255,255,255,.1)}
-.pt.vl{--fg:#1f2933;--sub:#5b6672;--box:rgba(0,0,0,.035);--box2:rgba(0,0,0,.055);--line:rgba(0,0,0,.09);--seg:rgba(0,0,0,.09)}
+.pt{--shade:28,31,35;--fg:#e8edf2;--sub:#9aa5b1;--box:rgba(255,255,255,.045);--box2:rgba(255,255,255,.07);--line:rgba(255,255,255,.09);--seg:rgba(255,255,255,.1)}
+.pt.vl{--shade:244,246,249;--fg:#1f2933;--sub:#5b6672;--box:rgba(0,0,0,.035);--box2:rgba(0,0,0,.055);--line:rgba(0,0,0,.09);--seg:rgba(0,0,0,.09)}
 html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 *{box-sizing:border-box}
-.pt{height:100%;container-type:size;color:var(--fg);font-family:"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;font-size:clamp(11px,min(2.4cqw,3.2cqh),16px);line-height:1.25}
+.pt{position:relative;height:100%;container-type:size;color:var(--fg);font-family:"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;font-size:clamp(11px,min(2.4cqw,3.2cqh),16px);line-height:1.25}
 svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
-/* header: own image or drawn motif */
-.hero{position:relative;flex:0 0 auto;height:clamp(130px,34cqh,340px);background:linear-gradient(135deg,#1f5f3f 0%,#2f7d4f 45%,#8fae3c 100%) center/cover no-repeat;border-radius:0 0 12px 12px;overflow:hidden}
+/* own image behind the whole tile, fading out towards the bottom */
+.bgi{position:absolute;inset:0;z-index:0;background:center top/cover no-repeat;filter:brightness(1.12) saturate(1.08);border-radius:inherit}
+.bgi:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--shade),0) 0,rgba(var(--shade),0) 18%,rgba(var(--shade),.42) 34%,rgba(var(--shade),.68) 60%,rgba(var(--shade),.8) 100%)}
+.hero,.body{position:relative;z-index:1}
+.hero.img{background:none}
+/* header: drawn motif when no image is selected */
+.hero{position:relative;flex:0 0 auto;height:clamp(105px,25cqh,250px);background:linear-gradient(135deg,#1f5f3f 0%,#2f7d4f 45%,#8fae3c 100%) center/cover no-repeat;border-radius:0 0 12px 12px;overflow:hidden}
 .hero .art{position:absolute;inset:0;width:100%;height:100%}
-.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,0) 22%),linear-gradient(90deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.18) 32%,rgba(0,0,0,0) 55%),linear-gradient(0deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 35%)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,0) 26%),linear-gradient(90deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.12) 30%,rgba(0,0,0,0) 50%)}
 .hc{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;align-items:flex-end;gap:1em;padding:.9em 1.1em;color:#fff}
 .ring{flex:none;width:clamp(62px,min(14cqw,19cqh),116px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) var(--p),rgba(255,255,255,.25) 0);box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .ring div{width:80%;aspect-ratio:1;border-radius:50%;background:rgba(10,20,15,.62);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
@@ -35,8 +40,8 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .mx{display:grid;grid-template-columns:minmax(8em,1.4fr) repeat(var(--n),minmax(3.4em,1fr));grid-auto-rows:minmax(1.9em,1fr);gap:.3em .35em;align-items:center;min-height:100%}
 .mx .gh{align-self:end}
 .cl{align-self:stretch;justify-content:center}
-.mx .dh{text-align:center;font-size:.8em;color:var(--sub);line-height:1.15}.mx .dh b{display:block;color:var(--fg);font-size:1.12em}
-.mx .rk{display:flex;align-items:center;justify-content:center;gap:.35em;border-radius:7px;padding:.28em 0;font-weight:700;background:var(--box);border-bottom:3px solid var(--c)}
+.mx .dh{text-align:center;font-size:1em;color:var(--sub);line-height:1.2;padding:.2em 0}.mx .dh b{display:block;color:var(--fg);font-size:1.3em}
+.mx .rk{display:flex;align-items:center;justify-content:center;gap:.35em;border-radius:7px;padding:.35em 0;font-size:1.15em;font-weight:700;background:var(--box);border-bottom:3px solid var(--c)}
 .mx .rl{font-size:.85em;color:var(--sub);font-weight:600}
 .mx .gh{grid-column:1/-1;display:flex;align-items:center;gap:.45em;margin-top:.45em;padding-bottom:.15em;border-bottom:1px solid var(--line);font-size:.78em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub)}
 .mx .an{display:flex;align-items:center;gap:.5em;min-width:0}
@@ -53,7 +58,7 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .calm{display:flex;align-items:center;gap:.8em;border-radius:10px;padding:.7em .9em;background:color-mix(in srgb,var(--calm) 13%,transparent);border:1px solid color-mix(in srgb,var(--calm) 35%,transparent)}
 .calm svg.ic{width:2em;height:2em;color:var(--calm)}.calm b{display:block;font-size:1.05em}.calm span{color:var(--sub);font-size:.9em}
 .days{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:.4em}
-.days div{text-align:center;background:var(--box);border-radius:8px;padding:.35em .2em;font-size:.85em;color:var(--sub)}.days b{display:block;color:var(--fg);font-size:1.1em}
+.days div{text-align:center;background:var(--box2);border-radius:10px;padding:.5em .3em;font-size:1.05em;color:var(--sub);backdrop-filter:blur(2px)}.days b{display:block;color:var(--fg);font-size:1.3em;line-height:1.2}
 .sh{font-size:.78em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin-top:.2em}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5em,1fr));gap:.4em}
 .chip{display:flex;align-items:center;gap:.5em;background:var(--box);border-radius:8px;padding:.4em .6em;min-width:0}
@@ -136,7 +141,7 @@ function render() {
   const c = quiet ? 'var(--calm)' : col(rl);
 
   // header
-  let h = '<div class="hero"' + (IMG ? ' style="background-image:url(\'' + IMG + '\')"' : '') + '>' + (IMG ? '' : art())
+  let h = (IMG ? '<div class="bgi" style="background-image:url(\'' + IMG + '\')"></div>' : '') + '<div class="hero' + (IMG ? ' img' : '') + '">' + (IMG ? '' : art())
     + '<div class="hc" style="--c:' + c + ';--p:' + ((risk || 0) * 10) + '%">'
     + '<div class="ring"><div>' + (quiet ? icon('calm') : '<b>' + (risk === null ? '–' : risk) + '</b><small>/10</small>') + '</div></div>'
     + '<div class="ht">';
@@ -153,7 +158,7 @@ function render() {
   if (!days.length) {
     if (!D.error) h += '<div class="empty">' + esc(T('No data yet')) + '</div>';
   } else if (quiet) {
-    h += '<div class="days" style="--n:' + days.length + '">' + D.labels.map((l, i) => '<div><b>' + esc(l.name) + '</b>' + esc(l.date) + ' · ' + (days[i].risk ?? '–') + '/10</div>').join('') + '</div>';
+    h += '<div class="days" style="--n:' + days.length + '">' + D.labels.map((l, i) => '<div><b>' + esc(l.name) + '</b>' + esc(l.date) + ' · ' + esc(T('Allergy risk')) + ' ' + (days[i].risk ?? '–') + '/10</div>').join('') + '</div>';
     const nextIds = (D.next || []).filter(n => !n.in).map(n => n.title);
     const list = (D.allergens || []).filter(a => a.from > 0).sort((a, b) => ((a.from - D.month + 12) % 12) - ((b.from - D.month + 12) % 12) || short(a.title).localeCompare(short(b.title)));
     const inSeason = a => a.from <= a.to ? (D.month >= a.from && D.month <= a.to) : (D.month >= a.from || D.month <= a.to);
