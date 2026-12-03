@@ -13,9 +13,9 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
 /* header: own image or drawn motif */
-.hero{position:relative;flex:0 0 auto;height:clamp(120px,32cqh,280px);background:linear-gradient(135deg,#1f5f3f 0%,#2f7d4f 45%,#8fae3c 100%) center/cover no-repeat;border-radius:0 0 12px 12px;overflow:hidden}
+.hero{position:relative;flex:0 0 auto;height:clamp(130px,34cqh,340px);background:linear-gradient(135deg,#1f5f3f 0%,#2f7d4f 45%,#8fae3c 100%) center/cover no-repeat;border-radius:0 0 12px 12px;overflow:hidden}
 .hero .art{position:absolute;inset:0;width:100%;height:100%}
-.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.05) 38%,rgba(0,0,0,.7) 100%)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,0) 22%),linear-gradient(90deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.18) 32%,rgba(0,0,0,0) 55%),linear-gradient(0deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 35%)}
 .hc{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;align-items:flex-end;gap:1em;padding:.9em 1.1em;color:#fff}
 .ring{flex:none;width:clamp(62px,min(14cqw,19cqh),116px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) var(--p),rgba(255,255,255,.25) 0);box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .ring div{width:80%;aspect-ratio:1;border-radius:50%;background:rgba(10,20,15,.62);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
@@ -27,12 +27,14 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .nx{display:flex;flex-wrap:wrap;gap:.35em;margin-top:.45em}
 .nx span{display:flex;align-items:center;gap:.3em;font-size:.85em;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:1em;padding:.15em .65em .15em .45em;backdrop-filter:blur(3px)}
 
-.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:.7em;padding:.8em 1em .5em}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:.6em;padding:.7em 1em 1.1em}
 .err{border:1px solid var(--l3);color:var(--l3);border-radius:8px;padding:.4em .7em;font-size:.9em}
 .scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
 
 /* matrix */
-.mx{display:grid;grid-template-columns:minmax(8em,1.4fr) repeat(var(--n),minmax(3.4em,1fr));gap:.3em .35em;align-items:center}
+.mx{display:grid;grid-template-columns:minmax(8em,1.4fr) repeat(var(--n),minmax(3.4em,1fr));grid-auto-rows:minmax(1.9em,1fr);gap:.3em .35em;align-items:center;min-height:100%}
+.mx .gh{align-self:end}
+.cl{align-self:stretch;justify-content:center}
 .mx .dh{text-align:center;font-size:.8em;color:var(--sub);line-height:1.15}.mx .dh b{display:block;color:var(--fg);font-size:1.12em}
 .mx .rk{display:flex;align-items:center;justify-content:center;gap:.35em;border-radius:7px;padding:.28em 0;font-weight:700;background:var(--box);border-bottom:3px solid var(--c)}
 .mx .rl{font-size:.85em;color:var(--sub);font-weight:600}
@@ -59,6 +61,19 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .chip.nx1{background:var(--box2);outline:1px solid color-mix(in srgb,var(--l1) 45%,transparent)}.chip.nx1 svg{color:var(--l1)}
 .chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip small{margin-left:auto;color:var(--sub);font-size:.78em;white-space:nowrap}
+
+/* pollen calendar (typical season) */
+.cal{flex:1;min-height:0;display:grid;grid-template-columns:minmax(8.5em,1.25fr) repeat(12,minmax(1.6em,1fr));grid-template-rows:auto;grid-auto-rows:minmax(1.35em,1fr);row-gap:2px;position:relative}
+.cal .co{border-radius:6px}.cal .co.alt{background:var(--box)}
+.cal .co.now{background:color-mix(in srgb,var(--l1) 16%,transparent);outline:1px solid color-mix(in srgb,var(--l1) 55%,transparent)}
+.cal .mh{grid-row:1;text-align:center;font-size:.75em;color:var(--sub);padding:.2em 0;z-index:1}.cal .mh.now{color:var(--l1);font-weight:700}
+.cal .cn{display:flex;align-items:center;gap:.45em;min-width:0;z-index:1;padding-right:.4em}
+.cal .cn svg{color:var(--cc)}.cal .cn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .cn.nx1 span{font-weight:700}
+.cal .bar{align-self:center;height:clamp(6px,58%,18px);margin:0 2px;border-radius:999px;background:var(--cc);opacity:.55;z-index:1}
+.cal .bar.nx1{opacity:1;box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 35%,transparent)}
+.cal .bar.in{opacity:1}
+.ct{--tree:#6fbf73;--conifer:#3fa7a0;--grass:#e3c84a;--herb:#e08a4a;--spore:#a78bdb}
 
 /* course of the day */
 .hr{flex:0 0 auto}
@@ -139,11 +154,18 @@ function render() {
     if (!D.error) h += '<div class="empty">' + esc(T('No data yet')) + '</div>';
   } else if (quiet) {
     h += '<div class="days" style="--n:' + days.length + '">' + D.labels.map((l, i) => '<div><b>' + esc(l.name) + '</b>' + esc(l.date) + ' · ' + (days[i].risk ?? '–') + '/10</div>').join('') + '</div>';
-    const nextIds = (D.next || []).map(n => n.title);
-    const list = (D.allergens || []).slice().sort((a, b) => ((a.from - D.month + 12) % 12) - ((b.from - D.month + 12) % 12) || short(a.title).localeCompare(short(b.title)));
-    h += '<div class="sh">' + esc(T('Monitored allergens')) + '</div><div class="scroll"><div class="chips">'
-      + list.map(a => '<div class="chip' + (nextIds.includes(short(a.title)) ? ' nx1' : '') + '" title="' + esc(a.title) + '">' + icon(a.cat) + '<span>' + esc(short(a.title)) + '</span><small>' + esc(season(a)) + '</small></div>').join('')
-      + '</div></div>';
+    const nextIds = (D.next || []).filter(n => !n.in).map(n => n.title);
+    const list = (D.allergens || []).filter(a => a.from > 0).sort((a, b) => ((a.from - D.month + 12) % 12) - ((b.from - D.month + 12) % 12) || short(a.title).localeCompare(short(b.title)));
+    const inSeason = a => a.from <= a.to ? (D.month >= a.from && D.month <= a.to) : (D.month >= a.from || D.month <= a.to);
+    h += '<div class="sh">' + esc(T('Pollen calendar (typical season, Central Europe)')) + '</div><div class="cal ct" style="grid-template-rows:auto repeat(' + Math.max(1, list.length) + ',minmax(1.35em,1fr))">';
+    for (let m = 1; m <= 12; m++) h += '<div class="co' + (m === D.month ? ' now' : (m % 2 ? ' alt' : '')) + '" style="grid-row:1/' + (list.length + 2) + ';grid-column:' + (m + 1) + '"></div><div class="mh' + (m === D.month ? ' now' : '') + '" style="grid-column:' + (m + 1) + '">' + esc(month(m)) + '</div>';
+    list.forEach((a, i) => {
+      const row = i + 2, cc = 'var(--' + (a.cat || 'herb') + ')', nx = nextIds.includes(short(a.title)) ? ' nx1' : '', cls = nx + (inSeason(a) ? ' in' : '');
+      h += '<div class="cn' + nx + '" title="' + esc(a.title) + '" style="grid-row:' + row + ';grid-column:1;--cc:' + cc + '">' + icon(a.cat) + '<span>' + esc(short(a.title)) + '</span></div>';
+      const spans = a.from <= a.to ? [[a.from, a.to]] : [[a.from, 12], [1, a.to]];
+      spans.forEach(([f, t]) => { h += '<div class="bar' + cls + '" title="' + esc(season(a)) + '" style="grid-row:' + row + ';grid-column:' + (f + 1) + '/' + (t + 2) + ';--cc:' + cc + '"></div>'; });
+    });
+    h += '</div>';
   } else {
     let al = (D.allergens || []).slice();
     if (D.onlyLoaded) al = al.filter(a => a.levels.some(l => l > 0));

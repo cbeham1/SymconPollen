@@ -465,7 +465,7 @@ class PollenForecast extends IPSModule
         foreach (['Allergy risk', 'Today', 'Tomorrow', 'Allergy risk in the course of the day', 'No data yet', 'No pollen load',
             'Source: Austrian Pollen Information Service, www.polleninformation.at', 'as of', 'none', 'low', 'moderate', 'high', 'very high',
             'No pollen flight', 'No pollen load in the next days', 'Monitored allergens', 'Trees', 'Conifers', 'Grasses', 'Herbs', 'Fungal spores',
-            'in season', 'from'] as $text) {
+            'in season', 'from', 'Pollen calendar (typical season, Central Europe)'] as $text) {
             $translate[$text] = $this->Translate($text);
         }
         $status = $this->GetStatus();
