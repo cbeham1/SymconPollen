@@ -19,19 +19,19 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .hero,.body{position:relative;z-index:1}
 .hero.img{background:none}
 /* header: drawn motif when no image is selected */
-.hero{position:relative;flex:0 0 auto;height:clamp(150px,30cqh,300px);background:linear-gradient(135deg,#1f5f3f 0%,#2f7d4f 45%,#8fae3c 100%) center/cover no-repeat;border-radius:0 0 12px 12px;overflow:hidden}
+.hero{position:relative;flex:0 0 auto;height:clamp(170px,34cqh,340px);background:linear-gradient(135deg,#1f5f3f 0%,#2f7d4f 45%,#8fae3c 100%) center/cover no-repeat;border-radius:0 0 12px 12px;overflow:hidden}
 .hero .art{position:absolute;inset:0;width:100%;height:100%}
 .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,0) 26%),linear-gradient(90deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.12) 30%,rgba(0,0,0,0) 50%)}
 .hc{position:absolute;inset:0;z-index:1;display:flex;align-items:center;gap:clamp(22px,3cqw,48px);padding:.6em 1.2em .6em 1.1em;color:#fff}
 .hcol{display:flex;flex-direction:column;gap:.45em;min-width:0;max-width:100%}
 .hcol .tn{font-size:1.15em;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);padding-left:2px}
-.ring{position:relative;flex:none;height:88%;aspect-ratio:1;margin:0 .4em 0 .6em;border-radius:50%}
+.ring{position:relative;flex:none;height:92%;aspect-ratio:1;margin:0 .4em 0 .6em;border-radius:50%}
 .ring>.rmap,.ring>.ri{box-shadow:0 0 0 clamp(7px,1.2cqh,13px) var(--c),0 0 clamp(14px,2.4cqh,26px) clamp(9px,1.6cqh,18px) color-mix(in srgb,var(--c) 60%,transparent),0 0 clamp(30px,5cqh,56px) clamp(14px,2.6cqh,28px) color-mix(in srgb,var(--c) 26%,transparent)}
 .ri{width:100%;height:100%;border-radius:50%;background:rgba(10,20,15,.62);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .ri b{font-size:3em;color:var(--c)}.ri small{opacity:.8}.ri svg.ic{width:45%;height:45%;color:var(--c)}
 .rmap{position:relative;display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#3a4048}
 .rmap .tl{position:absolute;left:0;top:0;width:768px;height:768px}
-.rmap .tl img{position:absolute;width:256px;height:256px;filter:saturate(.8) brightness(.95)}
+.rmap .tl img{position:absolute;width:256px;height:256px;filter:saturate(.85)}
 .rmap .pin{position:absolute;left:50%;top:50%;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:#fff;animation:pu 2.6s ease-in-out infinite}
 .rmap .pin svg.ic{width:100%;height:100%;color:var(--c);stroke-width:2.3;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 .rmap .pin b{font-size:2em;color:var(--c);text-shadow:0 0 3px #fff,0 0 3px #fff,0 3px 6px rgba(0,0,0,.6)}.rmap .pin small{display:none}
@@ -144,7 +144,7 @@ function art() {
 }
 
 // OpenStreetMap section around the location inside the ring: 3×3 tiles, location in the middle
-const MAPZOOM = 8;
+const MAPZOOM = 10;
 function mapHtml(value) {
   const loc = D.location || {};
   if (!loc.latitude && !loc.longitude) return '';
