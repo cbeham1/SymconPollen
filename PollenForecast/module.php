@@ -70,6 +70,7 @@ class PollenForecast extends IPSModule
         $this->RegisterAttributeString('Data', '');
         $this->RegisterAttributeInteger('Fetched', 0);
         $this->RegisterAttributeString('LastError', '');
+        $this->RegisterAttributeString('MapCache', '');
 
         $this->RegisterTimer('Update', 0, 'POLAT_Update($_IPS[\'TARGET\']);');
         $this->RegisterTimer('DayChange', 0, 'POLAT_DayChange($_IPS[\'TARGET\']);');
@@ -207,6 +208,7 @@ class PollenForecast extends IPSModule
         $this->WriteAttributeString('LastError', '');
         $this->SetValue('LastUpdate', time());
         $this->SetStatus(IS_ACTIVE);
+        $this->UpdateMapCache();
         $this->Render();
         return true;
     }
@@ -542,6 +544,54 @@ class PollenForecast extends IPSModule
         return 'data:' . $mime . ';base64,' . $content;
     }
 
+    /**
+     * Loads the 2×2 OpenStreetMap tiles around the location once (zoom 10) and keeps them as data URLs.
+     * The status tile is an HTML box without referrer, so the browser cannot load OSM tiles there itself.
+     */
+    private function UpdateMapCache(): void
+    {
+        $location = $this->GetLocation();
+        if ($location['latitude'] == 0 && $location['longitude'] == 0) {
+            return;
+        }
+        $zoom = 10;
+        $key = round($location['latitude'], 4) . ',' . round($location['longitude'], 4) . ',' . $zoom;
+        $cache = json_decode($this->ReadAttributeString('MapCache'), true);
+        if (is_array($cache) && ($cache['key'] ?? '') === $key && count($cache['tiles'] ?? []) === 4) {
+            return;
+        }
+        $n = 2 ** $zoom;
+        $lat = deg2rad($location['latitude']);
+        $xt = ($location['longitude'] + 180) / 360 * $n;
+        $yt = (1 - log(tan($lat) + 1 / cos($lat)) / M_PI) / 2 * $n;
+        $x0 = (int) floor($xt - 0.5);
+        $y0 = (int) floor($yt - 0.5);
+        $tiles = [];
+        foreach ([[0, 0], [1, 0], [0, 1], [1, 1]] as [$dx, $dy]) {
+            $curl = curl_init('https://tile.openstreetmap.org/' . $zoom . '/' . ((($x0 + $dx) % $n + $n) % $n) . '/' . ($y0 + $dy) . '.png');
+            curl_setopt_array($curl, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT        => 15,
+                CURLOPT_CONNECTTIMEOUT => 8,
+                CURLOPT_USERAGENT      => 'SymconPollenForecast/1.17 (+https://github.com/cbeham1/SymconPollen)'
+            ]);
+            $png = curl_exec($curl);
+            $http = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+            curl_close($curl);
+            if (!is_string($png) || $http !== 200 || strlen($png) < 100) {
+                $this->SendDebug('MapCache', 'Tile ' . $dx . '/' . $dy . ' HTTP ' . $http, 0);
+                return;
+            }
+            $tiles[] = 'data:image/png;base64,' . base64_encode($png);
+        }
+        $this->WriteAttributeString('MapCache', (string) json_encode([
+            'key'   => $key,
+            'fx'    => ($xt - $x0) / 2,
+            'fy'    => ($yt - $y0) / 2,
+            'tiles' => $tiles
+        ]));
+    }
+
     /** Compact status tile in the style of the instance tile: map circle with the location, headline, next allergens or main allergens. */
     private function StatusTileHTML(array $forecast): string
     {
@@ -596,30 +646,21 @@ class PollenForecast extends IPSModule
             }
         }
 
-        // map circle: 3×3 OpenStreetMap tiles (zoom 10), location in the middle; pure CSS positioning
-        $location = $this->GetLocation();
+        // map circle from the cached OpenStreetMap tiles (2×2, scaled with the circle), location in the middle
         $mark = $quiet || $forecast['days'] === [] ? $this->Icon('calm') : '<b>' . (int) $today . '</b>';
         $markClass = $quiet || $forecast['days'] === [] ? 'pn lf' : 'pn';
-        if ($location['latitude'] != 0 || $location['longitude'] != 0) {
-            $zoom = 10;
-            $n = 2 ** $zoom;
-            $lat = deg2rad($location['latitude']);
-            $xt = ($location['longitude'] + 180) / 360 * $n;
-            $yt = (1 - log(tan($lat) + 1 / cos($lat)) / M_PI) / 2 * $n;
-            $x0 = (int) floor($xt) - 1;
-            $y0 = (int) floor($yt) - 1;
+        $cache = json_decode($this->ReadAttributeString('MapCache'), true);
+        if (is_array($cache) && count($cache['tiles'] ?? []) === 4) {
             $tiles = '';
-            for ($dx = 0; $dx < 3; $dx++) {
-                for ($dy = 0; $dy < 3; $dy++) {
-                    $tiles .= '<img alt="" src="https://tile.openstreetmap.org/' . $zoom . '/' . ((($x0 + $dx) % $n + $n) % $n) . '/' . ($y0 + $dy) . '.png" style="left:' . ($dx * 256) . 'px;top:' . ($dy * 256) . 'px">';
-                }
+            foreach ($cache['tiles'] as $index => $tile) {
+                $tiles .= '<img alt="" src="' . $tile . '" style="left:' . ($index % 2 * 50) . '%;top:' . (intdiv($index, 2) * 50) . '%">';
             }
-            $fx = round(($xt - $x0) * 256, 1);
-            $fy = round(($yt - $y0) * 256, 1);
-            $circle = '<div class="rg"><div class="tl" style="left:calc(50% - ' . $fx . 'px);top:calc(50% - ' . $fy . 'px)">' . $tiles . '</div>'
+            $left = round(50 - $cache['fx'] * 220, 2);
+            $top = round(50 - $cache['fy'] * 220, 2);
+            $circle = '<div class="rg"><div class="tl" style="left:' . $left . '%;top:' . $top . '%">' . $tiles . '</div>'
                 . '<i class="' . $markClass . '">' . $mark . '</i><em>© OpenStreetMap</em></div>';
         } else {
-            $circle = '<div class="rg nomap"><i class="pn">' . $mark . '</i></div>';
+            $circle = '<div class="rg nomap"><i class="' . $markClass . '">' . $mark . '</i></div>';
         }
 
         $dark = '--fg:#eef2f6;--sub:#a3adb8;--card:#24272b;--glass:rgba(255,255,255,.06)';
@@ -638,7 +679,7 @@ class PollenForecast extends IPSModule
             . '.rg{position:relative;flex:none;width:min(40cqw,78cqh);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#3a4048;'
             . 'box-shadow:0 0 0 clamp(5px,2.6cqmin,12px) ' . $color . ',0 0 clamp(10px,6cqmin,26px) clamp(6px,3.4cqmin,16px) ' . $color . '80,0 0 clamp(20px,11cqmin,48px) clamp(10px,5.6cqmin,24px) ' . $color . '33}'
             . '.rg.nomap{background:rgba(10,20,15,.6)}'
-            . '.rg .tl{position:absolute;width:768px;height:768px}.rg .tl img{position:absolute;width:256px;height:256px;filter:saturate(.85)}'
+            . '.rg .tl{position:absolute;width:220%;height:220%}.rg .tl img{position:absolute;width:50%;height:50%;filter:saturate(.85)}'
             . '.rg em{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font-style:normal;font-size:7px;padding:1px 3px;border-radius:3px;background:rgba(255,255,255,.7);color:#333;white-space:nowrap}'
             . '.pn{position:absolute;left:50%;top:50%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}'
             . '.pn.lf{transform:translate(-20.8%,-79.2%)}'
