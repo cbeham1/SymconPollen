@@ -16,7 +16,8 @@ class PollenForecast extends IPSModule
     private const STATUS_NO_LOCATION = 202;
     private const STATUS_INVALID_KEY = 203;
     private const STATUS_CONNECTION = 204;
-    private const COUNTRIES = ['AT', 'CH', 'DE', 'ES', 'FR', 'GB', 'IT', 'LV', 'LT', 'PL', 'SE', 'TR', 'UA'];
+    private const COUNTRIES = ['AT' => 'Austria', 'CH' => 'Switzerland', 'DE' => 'Germany', 'ES' => 'Spain', 'FR' => 'France', 'GB' => 'United Kingdom',
+        'IT'                        => 'Italy', 'LV' => 'Latvia', 'LT' => 'Lithuania', 'PL' => 'Poland', 'SE' => 'Sweden', 'TR' => 'Turkey', 'UA' => 'Ukraine'];
     private const LEVEL_COLORS = ['#8a96a3', '#7bc96f', '#f1c40f', '#e67e22', '#e74c3c'];
     // name part (Latin first, then German) => [icon category, typical season from month, to month] (Central Europe)
     private const ALLERGENS = [
@@ -82,6 +83,8 @@ class PollenForecast extends IPSModule
         $this->RegisterVariableInteger('RiskToday', $this->Translate('Allergy risk today (0-10)'), '', 2);
         $this->RegisterVariableInteger('RiskTomorrow', $this->Translate('Allergy risk tomorrow (0-10)'), '', 3);
         $this->RegisterVariableInteger('LastUpdate', $this->Translate('Last update'), '~UnixTimestamp', 4);
+        $this->RegisterVariableString('Country', $this->Translate('Country'), '', 6);
+        $this->SetValueIfChanged('Country', $this->CountryName());
         $this->MaintainVariable('StatusTile', $this->Translate('Status tile'), VARIABLETYPE_STRING, '~HTMLBox', 5, $this->ReadPropertyBoolean('ShowStatusTile'));
         if (!$this->ReadPropertyBoolean('AllergenVariables')) {
             foreach (IPS_GetChildrenIDs($this->InstanceID) as $child) {
@@ -129,8 +132,8 @@ class PollenForecast extends IPSModule
     {
         $form = json_decode((string) file_get_contents(__DIR__ . '/form.json'), true);
         $options = [];
-        foreach (self::COUNTRIES as $country) {
-            $options[] = ['caption' => $country, 'value' => $country];
+        foreach (self::COUNTRIES as $country => $name) {
+            $options[] = ['caption' => $this->Translate($name) . ' (' . $country . ')', 'value' => $country];
         }
         foreach ($form['elements'] as &$element) {
             if (($element['type'] ?? '') === 'ExpansionPanel') {
@@ -430,6 +433,13 @@ class PollenForecast extends IPSModule
         return $labels;
     }
 
+    /** Selected country as "Austria (AT)" in the language of the system. */
+    private function CountryName(): string
+    {
+        $country = $this->ReadPropertyString('Country');
+        return isset(self::COUNTRIES[$country]) ? $this->Translate(self::COUNTRIES[$country]) . ' (' . $country . ')' : $country;
+    }
+
     /** Writes variables, status tile and the instance tile. */
     private function Render(): void
     {
@@ -489,6 +499,7 @@ class PollenForecast extends IPSModule
             'hint'      => $this->HintText($forecast),
             'hour'      => (int) date('G'),
             'fetched'   => $fetched > 0 ? date('d.m. H:i', $fetched) : '',
+            'country'   => $this->CountryName(),
             'error'     => $status >= 200 ? $this->StatusText($status) : '',
             't'         => $translate
         ];

@@ -83,7 +83,20 @@
             "Oct": "Okt",
             "Nov": "Nov",
             "Dec": "Dez",
-            "Pollen calendar (typical season, Central Europe)": "Pollenkalender · typische Blütezeit in Mitteleuropa"
+            "Pollen calendar (typical season, Central Europe)": "Pollenkalender · typische Blütezeit in Mitteleuropa",
+            "Austria": "Österreich",
+            "Switzerland": "Schweiz",
+            "Germany": "Deutschland",
+            "Spain": "Spanien",
+            "France": "Frankreich",
+            "United Kingdom": "Großbritannien",
+            "Italy": "Italien",
+            "Latvia": "Lettland",
+            "Lithuania": "Litauen",
+            "Poland": "Polen",
+            "Sweden": "Schweden",
+            "Turkey": "Türkei",
+            "Ukraine": "Ukraine"
         }
     }
 }

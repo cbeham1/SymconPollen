@@ -204,7 +204,7 @@ function render() {
     }
   }
   h += '<div class="ft"><span>' + esc(T('Source: Austrian Pollen Information Service, www.polleninformation.at')) + '</span>'
-    + (D.fetched ? '<span>' + esc(T('as of')) + ' ' + esc(D.fetched) + '</span>' : '') + '</div></div>';
+    + '<span>' + esc([D.country, D.fetched ? T('as of') + ' ' + D.fetched : ''].filter(Boolean).join(' · ')) + '</span>' + '</div></div>';
   pt.innerHTML = h;
 }
 
