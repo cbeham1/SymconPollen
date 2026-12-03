@@ -18,6 +18,37 @@ class PollenForecast extends IPSModule
     private const STATUS_CONNECTION = 204;
     private const COUNTRIES = ['AT', 'CH', 'DE', 'ES', 'FR', 'GB', 'IT', 'LV', 'LT', 'PL', 'SE', 'TR', 'UA'];
     private const LEVEL_COLORS = ['#8a96a3', '#7bc96f', '#f1c40f', '#e67e22', '#e74c3c'];
+    // name part (Latin first, then German) => [icon category, typical season from month, to month] (Central Europe)
+    private const ALLERGENS = [
+        'corylus'  => ['tree', 1, 3], 'alnus' => ['tree', 2, 4], 'cupress' => ['conifer', 2, 4], 'taxus' => ['conifer', 2, 4],
+        'populus'  => ['tree', 3, 4], 'salix' => ['tree', 3, 4], 'fraxinus' => ['tree', 3, 5], 'carpinus' => ['tree', 4, 5],
+        'betula'   => ['tree', 3, 5], 'platanus' => ['tree', 4, 5], 'quercus' => ['tree', 4, 5], 'fagus' => ['tree', 4, 5],
+        'pinus'    => ['conifer', 5, 6], 'pinaceae' => ['conifer', 5, 6], 'olea' => ['tree', 5, 6], 'juglans' => ['tree', 5, 6],
+        'tilia'    => ['tree', 6, 7], 'castanea' => ['tree', 6, 7], 'ailanthus' => ['tree', 6, 7],
+        'poaceae'  => ['grass', 5, 8], 'secale' => ['grass', 5, 6], 'plantago' => ['herb', 5, 8], 'rumex' => ['herb', 5, 7],
+        'urtica'   => ['herb', 6, 9], 'artemisia' => ['herb', 7, 9], 'ambrosia' => ['herb', 8, 10], 'chenopod' => ['herb', 7, 9],
+        'amaranth' => ['herb', 7, 9], 'alternaria' => ['spore', 5, 10], 'cladosporium' => ['spore', 5, 10],
+        'hasel'    => ['tree', 1, 3], 'erle' => ['tree', 2, 4], 'zypress' => ['conifer', 2, 4], 'eibe' => ['conifer', 2, 4],
+        'pappel'   => ['tree', 3, 4], 'weide' => ['tree', 3, 4], 'hainbuche' => ['tree', 4, 5], 'esche' => ['tree', 3, 5],
+        'birke'    => ['tree', 3, 5], 'platane' => ['tree', 4, 5], 'eiche' => ['tree', 4, 5], 'buche' => ['tree', 4, 5],
+        'kiefer'   => ['conifer', 5, 6], 'föhre' => ['conifer', 5, 6], 'ölbaum' => ['tree', 5, 6], 'olive' => ['tree', 5, 6],
+        'walnuss'  => ['tree', 5, 6], 'linde' => ['tree', 6, 7], 'kastanie' => ['tree', 6, 7], 'götterbaum' => ['tree', 6, 7],
+        'gräser'   => ['grass', 5, 8], 'gras' => ['grass', 5, 8], 'roggen' => ['grass', 5, 6], 'wegerich' => ['herb', 5, 8],
+        'ampfer'   => ['herb', 5, 7], 'nessel' => ['herb', 6, 9], 'beifuß' => ['herb', 7, 9], 'beifuss' => ['herb', 7, 9],
+        'ragweed'  => ['herb', 8, 10], 'traubenkraut' => ['herb', 8, 10], 'gänsefuß' => ['herb', 7, 9], 'pilz' => ['spore', 5, 10],
+        'birch'    => ['tree', 3, 5], 'hazel' => ['tree', 1, 3], 'alder' => ['tree', 2, 4], 'grass' => ['grass', 5, 8],
+        'mugwort'  => ['herb', 7, 9], 'spore' => ['spore', 5, 10]
+    ];
+    // SVG content (24×24, stroke) per category
+    private const ICONS = [
+        'tree'    => '<path d="M12 21v-6.5"/><path d="M12 14.5c-3.9 0-6.5-2.4-6.5-5.6C5.5 5.5 8.4 3 12 3s6.5 2.5 6.5 5.9c0 3.2-2.6 5.6-6.5 5.6z"/><path d="M12 11.5l-2.4-2.2M12 13l2.6-2.4"/>',
+        'conifer' => '<path d="M12 2.8l-4.6 6.4h2.6L6 15h4.2L7.4 19h9.2l-2.8-4H18l-4-5.8h2.6z"/><path d="M12 19v2.2"/>',
+        'grass'   => '<path d="M12 21.5V7"/><path d="M12 7.5c-1.8-.6-2.8-2-2.8-4 1.8.6 2.8 2 2.8 4zM12 7.5c1.8-.6 2.8-2 2.8-4-1.8.6-2.8 2-2.8 4z"/><path d="M12 12c-1.9-.6-3-2.1-3-4.2 1.9.6 3 2.1 3 4.2zM12 12c1.9-.6 3-2.1 3-4.2-1.9.6-3 2.1-3 4.2z"/><path d="M12 16.5c-1.9-.6-3-2.1-3-4.2 1.9.6 3 2.1 3 4.2zM12 16.5c1.9-.6 3-2.1 3-4.2-1.9.6-3 2.1-3 4.2z"/>',
+        'herb'    => '<path d="M12 21.5V5"/><path d="M12 9.5C9.2 9.5 7 7.6 7 4.8c2.8 0 5 1.9 5 4.7zM12 13c2.8 0 5-1.9 5-4.7-2.8 0-5 1.9-5 4.7zM12 17.5c-2.8 0-5-1.9-5-4.7 2.8 0 5 1.9 5 4.7z"/>',
+        'spore'   => '<circle cx="8" cy="8.5" r="3"/><circle cx="16.2" cy="7.2" r="2"/><circle cx="14.5" cy="15.5" r="3.6"/><circle cx="6.8" cy="17" r="1.7"/><path d="M14.5 13.6v.01M13 16.6v.01M16 16.8v.01"/>',
+        'pollen'  => '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+        'calm'    => '<path d="M5 19c0-8 5.5-13.5 14-14 0 8.5-5.6 14-14 14z"/><path d="M5 19l7.5-7.5"/>'
+    ];
 
     public function Create(): void
     {
@@ -270,9 +301,79 @@ class PollenForecast extends IPSModule
             for ($i = 1 + $offset; $i <= 4; $i++) {
                 $levels[] = max(0, min(4, (int) ($entry['contamination_' . $i] ?? 0)));
             }
-            $allergens[] = ['id' => (int) $entry['poll_id'], 'title' => trim((string) ($entry['poll_title'] ?? '')), 'levels' => $levels];
+            $title = trim((string) ($entry['poll_title'] ?? ''));
+            [$category, $from, $to] = $this->Classify($title);
+            $allergens[] = ['id' => (int) $entry['poll_id'], 'title' => $title, 'levels' => $levels, 'cat' => $category, 'from' => $from, 'to' => $to];
         }
         return ['days' => $days, 'allergens' => $allergens];
+    }
+
+    /** Category (icon) and typical season (months) of an allergen, by Latin or German name. */
+    private function Classify(string $title): array
+    {
+        $name = strtolower(str_replace(['Ä', 'Ö', 'Ü'], ['ä', 'ö', 'ü'], $title));
+        foreach (self::ALLERGENS as $key => $info) {
+            if (str_contains($name, $key)) {
+                return $info;
+            }
+        }
+        return ['herb', 0, 0];
+    }
+
+    /** True if no allergen and no allergy risk is above 0 on any day. */
+    private function IsQuiet(array $forecast): bool
+    {
+        foreach ($forecast['days'] as $day) {
+            if (($day['risk'] ?? 0) > 0) {
+                return false;
+            }
+        }
+        foreach ($forecast['allergens'] as $allergen) {
+            if (max($allergen['levels'] ?: [0]) > 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Allergens whose typical season starts next (outside the season), at most $count different start months. */
+    private function NextSeason(array $allergens, int $count = 3): array
+    {
+        $month = (int) date('n');
+        $next = [];
+        foreach ($allergens as $allergen) {
+            if ($allergen['from'] <= 0) {
+                continue;
+            }
+            $in = $allergen['from'] <= $allergen['to']
+                ? ($month >= $allergen['from'] && $month <= $allergen['to'])
+                : ($month >= $allergen['from'] || $month <= $allergen['to']);
+            $distance = $in ? 0 : ($allergen['from'] - $month + 12) % 12;
+            $next[] = ['title' => $this->ShortTitle($allergen['title']), 'cat' => $allergen['cat'], 'from' => $allergen['from'], 'in' => $in, 'distance' => $distance];
+        }
+        usort($next, fn ($a, $b) => [$a['distance'], $a['from'], $a['title']] <=> [$b['distance'], $b['from'], $b['title']]);
+        $months = [];
+        $result = [];
+        foreach ($next as $entry) {
+            if (!in_array($entry['from'], $months, true)) {
+                if (count($months) >= $count) {
+                    break;
+                }
+                $months[] = $entry['from'];
+            }
+            $result[] = $entry;
+        }
+        return array_slice($result, 0, 4);
+    }
+
+    private function MonthName(int $month): string
+    {
+        return $this->Translate(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][max(1, min(12, $month)) - 1]);
+    }
+
+    private function Icon(string $category, string $class = 'ic'): string
+    {
+        return '<svg class="' . $class . '" viewBox="0 0 24 24">' . (self::ICONS[$category] ?? self::ICONS['herb']) . '</svg>';
     }
 
     private function LevelName(int $level): string
@@ -362,14 +463,26 @@ class PollenForecast extends IPSModule
         $theme = $this->ReadPropertyInteger('TileTheme');
         $translate = [];
         foreach (['Allergy risk', 'Today', 'Tomorrow', 'Allergy risk in the course of the day', 'No data yet', 'No pollen load',
-            'Source: Austrian Pollen Information Service, www.polleninformation.at', 'as of', 'none', 'low', 'moderate', 'high', 'very high'] as $text) {
+            'Source: Austrian Pollen Information Service, www.polleninformation.at', 'as of', 'none', 'low', 'moderate', 'high', 'very high',
+            'No pollen flight', 'No pollen load in the next days', 'Monitored allergens', 'Trees', 'Conifers', 'Grasses', 'Herbs', 'Fungal spores',
+            'in season', 'from'] as $text) {
             $translate[$text] = $this->Translate($text);
         }
         $status = $this->GetStatus();
         $fetched = $this->ReadAttributeInteger('Fetched');
+        $next = $this->NextSeason($forecast['allergens']);
+        foreach ($next as &$entry) {
+            $entry['month'] = $this->MonthName($entry['from']);
+        }
+        unset($entry);
         return [
             'theme'     => $theme,
             'onlyLoaded'=> $this->ReadPropertyBoolean('OnlyLoaded'),
+            'quiet'     => $forecast['days'] !== [] && $this->IsQuiet($forecast),
+            'next'      => $next,
+            'icons'     => self::ICONS,
+            'month'     => (int) date('n'),
+            'months'    => array_map(fn ($m) => $this->MonthName($m), range(1, 12)),
             'days'      => $forecast['days'],
             'labels'    => $this->DayLabels(count($forecast['days'])),
             'allergens' => $forecast['allergens'],
@@ -415,36 +528,61 @@ class PollenForecast extends IPSModule
         return 'data:' . $mime . ';base64,' . $content;
     }
 
-    /** Compact status tile: allergy risk today as ring, main allergens, tomorrow. */
+    /** Compact status tile: allergy risk today as ring, main allergens with symbol and level bar, tomorrow; outside the season the next allergens. */
     private function StatusTileHTML(array $forecast): string
     {
         $e = fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
         $today = $forecast['days'][0]['risk'] ?? null;
         $tomorrow = $forecast['days'][1]['risk'] ?? null;
         $level = $this->RiskLevel($today);
-        $color = self::LEVEL_COLORS[$level];
+        $quiet = $forecast['days'] !== [] && $this->IsQuiet($forecast);
+        $color = $quiet ? '#5fb37a' : self::LEVEL_COLORS[$level];
         $percent = $today === null ? 0 : max(0, min(10, $today)) * 10;
+        $bar = function (int $l)
+        {
+            $html = '<span class="pb">';
+            for ($i = 1; $i <= 4; $i++) {
+                $html .= '<i' . ($i <= $l ? ' style="background:' . self::LEVEL_COLORS[$l] . '"' : '') . '></i>';
+            }
+            return $html . '</span>';
+        };
 
-        $loaded = array_filter($forecast['allergens'], fn ($a) => $a['levels'][0] > 0);
-        usort($loaded, fn ($a, $b) => $b['levels'][0] <=> $a['levels'][0]);
         $rows = '';
-        foreach (array_slice($loaded, 0, 3) as $allergen) {
-            $l = $allergen['levels'][0];
-            $rows .= '<div class="pr"><i style="background:' . self::LEVEL_COLORS[$l] . '"></i><span>' . $e($this->ShortTitle($allergen['title']))
-                . '</span><b>' . $e($this->LevelName($l)) . '</b></div>';
+        if ($forecast['days'] === []) {
+            $rows = '<div class="pr">' . $this->Icon('pollen') . '<span>' . $e($this->Translate('No data yet')) . '</span></div>';
+        } elseif ($quiet) {
+            foreach (array_slice($this->NextSeason($forecast['allergens']), 0, 3) as $entry) {
+                $rows .= '<div class="pr">' . $this->Icon($entry['cat']) . '<span>' . $e($entry['title']) . '</span><b class="pm">'
+                    . $e($entry['in'] ? $this->Translate('in season') : $this->Translate('from') . ' ' . $this->MonthName($entry['from'])) . '</b></div>';
+            }
+        } else {
+            $loaded = array_filter($forecast['allergens'], fn ($a) => $a['levels'][0] > 0);
+            usort($loaded, fn ($a, $b) => $b['levels'][0] <=> $a['levels'][0]);
+            foreach (array_slice($loaded, 0, 3) as $allergen) {
+                $l = $allergen['levels'][0];
+                $rows .= '<div class="pr" style="--c:' . self::LEVEL_COLORS[$l] . '">' . $this->Icon($allergen['cat']) . '<span>' . $e($this->ShortTitle($allergen['title']))
+                    . '</span>' . $bar($l) . '</div>';
+            }
+            if ($rows === '') {
+                $rows = '<div class="pr">' . $this->Icon('calm') . '<span>' . $e($this->Translate('No pollen load')) . '</span></div>';
+            }
         }
-        if ($rows === '') {
-            $rows = '<div class="pr"><i style="background:' . self::LEVEL_COLORS[1] . '"></i><span>'
-                . $e($forecast['days'] === [] ? $this->Translate('No data yet') : $this->Translate('No pollen load')) . '</span></div>';
+        $sub = '';
+        if ($quiet) {
+            $rows = '<div class="ps">' . $e($this->Translate('Next:')) . '</div>' . $rows;
+        } elseif ($tomorrow !== null) {
+            $sub = $this->Translate('Tomorrow') . ': ' . $this->LevelName($this->RiskLevel($tomorrow)) . ' (' . $tomorrow . '/10)';
         }
-        $sub = $tomorrow === null ? '' : $this->Translate('Tomorrow') . ': ' . $this->LevelName($this->RiskLevel($tomorrow)) . ' (' . $tomorrow . '/10)';
         $status = $this->GetStatus();
         if ($status >= 200) {
             $sub = $this->StatusText($status);
         }
+        $headline = $quiet
+            ? $e($this->Translate('No pollen flight'))
+            : $e($this->Translate('Pollen')) . ' <span>' . $e($this->LevelName($level)) . '</span>';
 
-        $dark = '--fg:#eef2f6;--sub:#97a3af;--ring:rgba(255,255,255,.1);--card:linear-gradient(160deg,#232a31,#1a1f25)';
-        $light = '--fg:#1f2933;--sub:#66717d;--ring:rgba(0,0,0,.08);--card:linear-gradient(160deg,#ffffff,#f1f4f8)';
+        $dark = '--fg:#eef2f6;--sub:#97a3af;--ring:rgba(255,255,255,.1);--seg:rgba(255,255,255,.12);--card:linear-gradient(160deg,#232a31,#1a1f25)';
+        $light = '--fg:#1f2933;--sub:#66717d;--ring:rgba(0,0,0,.08);--seg:rgba(0,0,0,.1);--card:linear-gradient(160deg,#ffffff,#f1f4f8)';
         $theme = $this->ReadPropertyInteger('TileTheme');
         $vars = '.pw{' . ($theme === 2 ? $light : $dark) . '}';
         if ($theme === 0) {
@@ -452,25 +590,30 @@ class PollenForecast extends IPSModule
         }
         $css = '<style>'
             . 'html,body{margin:0;height:100%;background:transparent;font-family:"Segoe UI",Arial,sans-serif;overflow:hidden}'
-            . '.pw{height:100%;min-height:110px;box-sizing:border-box;container-type:size;border:1px solid ' . $color . '55;border-left:4px solid ' . $color . ';border-radius:12px;background:var(--card);color:var(--fg);overflow:hidden}'
+            . '.pw{height:100%;min-height:110px;box-sizing:border-box;container-type:size;border:1px solid ' . $color . '55;border-left:4px solid ' . $color . ';border-radius:12px;background:var(--card);color:var(--fg);overflow:hidden;position:relative}'
             . '.pw *{box-sizing:border-box}'
-            . '.px{height:100%;display:flex;align-items:center;gap:clamp(8px,4cqw,18px);padding:clamp(8px,6cqh,16px) clamp(10px,4cqw,18px)}'
+            . '.pw>.bg{position:absolute;right:-8%;bottom:-18%;width:55%;height:auto;opacity:.06;fill:none;stroke:var(--fg);stroke-width:1.2}'
+            . '.px{position:relative;height:100%;display:flex;align-items:center;gap:clamp(8px,4cqw,18px);padding:clamp(8px,6cqh,16px) clamp(10px,4cqw,18px)}'
             . '.pg{flex:none;width:clamp(56px,min(26cqw,70cqh),120px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;'
             . 'background:conic-gradient(' . $color . ' ' . $percent . '%,var(--ring) 0)}'
-            . '.pg div{width:78%;aspect-ratio:1;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}'
+            . '.pg div{width:80%;aspect-ratio:1;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:2px}'
             . '.pg b{font-size:clamp(18px,min(10cqw,26cqh),40px);color:' . $color . '}.pg small{font-size:clamp(9px,min(3cqw,8cqh),12px);color:var(--sub)}'
-            . '.pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(2px,2cqh,6px)}'
+            . '.pg .ic{width:55%;height:55%;stroke:' . $color . '}'
+            . '.pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(2px,2.4cqh,7px)}'
             . '.ph{font-size:clamp(13px,min(5cqw,12cqh),18px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
             . '.ph span{color:' . $color . '}'
-            . '.pr{display:flex;align-items:center;gap:6px;font-size:clamp(11px,min(3.8cqw,10cqh),15px);white-space:nowrap}'
-            . '.pr i{width:.65em;height:.65em;border-radius:50%;flex:none}.pr span{overflow:hidden;text-overflow:ellipsis}.pr b{margin-left:auto;font-weight:600}'
+            . '.pr{display:flex;align-items:center;gap:.45em;font-size:clamp(11px,min(3.8cqw,10cqh),15px);white-space:nowrap}'
+            . '.pr span{overflow:hidden;text-overflow:ellipsis}'
+            . '.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:var(--c,' . $color . ');stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}'
+            . '.pb{margin-left:auto;display:flex;gap:2px;flex:none}.pb i{width:clamp(7px,2.6cqw,12px);height:.55em;border-radius:2px;background:var(--seg)}'
+            . '.pm{margin-left:auto;font-weight:600;color:var(--sub)}'
             . '.ps{font-size:clamp(10px,min(3.2cqw,9cqh),13px);color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
             . $vars
             . '</style>';
 
-        return $css . '<div class="pw"><div class="px">'
-            . '<div class="pg"><div><b>' . ($today === null ? '–' : (int) $today) . '</b><small>/10</small></div></div>'
-            . '<div class="pt"><div class="ph">' . $e($this->Translate('Pollen')) . ' <span>' . $e($this->LevelName($level)) . '</span></div>'
+        return $css . '<div class="pw">' . $this->Icon('pollen', 'bg') . '<div class="px">'
+            . '<div class="pg"><div>' . ($quiet ? $this->Icon('calm') : '<b>' . ($today === null ? '–' : (int) $today) . '</b><small>/10</small>') . '</div></div>'
+            . '<div class="pt"><div class="ph">' . $headline . '</div>'
             . $rows
             . ($sub !== '' ? '<div class="ps">' . $e($sub) . '</div>' : '')
             . '</div></div></div>'

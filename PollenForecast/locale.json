@@ -59,7 +59,30 @@
             "Allergy risk in the course of the day": "Allergierisiko im Tagesverlauf",
             "No pollen load": "Keine Pollenbelastung",
             "as of": "Stand",
-            "Pollen": "Pollen"
+            "Pollen": "Pollen",
+            "No pollen flight": "Kein Pollenflug",
+            "No pollen load in the next days": "Keine Pollenbelastung in den nächsten Tagen",
+            "Monitored allergens": "Beobachtete Allergene · typische Saison",
+            "Trees": "Bäume",
+            "Conifers": "Nadelbäume und Zypressen",
+            "Grasses": "Gräser und Getreide",
+            "Herbs": "Kräuter",
+            "Fungal spores": "Pilzsporen",
+            "in season": "in Saison",
+            "from": "ab",
+            "Next:": "Als Nächstes:",
+            "Jan": "Jan",
+            "Feb": "Feb",
+            "Mar": "Mär",
+            "Apr": "Apr",
+            "May": "Mai",
+            "Jun": "Jun",
+            "Jul": "Jul",
+            "Aug": "Aug",
+            "Sep": "Sep",
+            "Oct": "Okt",
+            "Nov": "Nov",
+            "Dec": "Dez"
         }
     }
 }
