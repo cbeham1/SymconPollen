@@ -13,8 +13,8 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
 /* own image behind the whole tile, fading out towards the bottom */
-.bgi{position:absolute;inset:0;z-index:0;background:center 35%/cover no-repeat;filter:saturate(.85)}
-.bgi:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--shade),.42) 0,rgba(var(--shade),.5) 22%,rgba(var(--shade),.74) 40%,rgba(var(--shade),.8) 100%)}
+.bgi{position:absolute;inset:0;z-index:0;background:center 35%/cover no-repeat;filter:saturate(.85);-webkit-mask-image:linear-gradient(180deg,#000 0,#000 22%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.12) 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 22%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.12) 80%,transparent 100%)}
+.bgi:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--shade),.4) 0,rgba(var(--shade),.5) 25%,rgba(var(--shade),.6) 100%)}
 .hero,.body{position:relative;z-index:1}
 .hero.img{background:none}
 /* header: drawn motif when no image is selected */
@@ -66,6 +66,15 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .chip.nx1{background:var(--box2);outline:1px solid color-mix(in srgb,var(--l1) 45%,transparent)}.chip.nx1 svg{color:var(--l1)}
 .chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip small{margin-left:auto;color:var(--sub);font-size:.78em;white-space:nowrap}
+
+/* location map (OpenStreetMap tiles) */
+.map{position:absolute;z-index:2;right:1em;top:2.7em;bottom:.9em;aspect-ratio:1.55;max-width:34%;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.35);box-shadow:0 3px 14px rgba(0,0,0,.45);background:#3a4048;display:block}
+.map .tl{position:absolute;left:0;top:0;width:768px;height:768px}
+.map .tl img{position:absolute;width:256px;height:256px;filter:saturate(.75) brightness(.92)}
+.map .pin{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 0 var(--c);animation:pu 2.2s infinite}
+@keyframes pu{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 70%,transparent)}70%{box-shadow:0 0 0 14px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.map .at{position:absolute;right:0;bottom:0;font-size:9px;line-height:1;padding:2px 4px;background:rgba(255,255,255,.75);color:#333;border-top-left-radius:4px}
+@container (max-width:620px){.map{display:none}}
 
 /* pollen calendar (typical season) */
 .cal{flex:1;min-height:0;display:grid;grid-template-columns:minmax(10em,1.4fr) repeat(12,minmax(1.6em,1fr));grid-template-rows:auto;grid-auto-rows:minmax(1.7em,1fr);row-gap:0;position:relative}
@@ -130,6 +139,32 @@ function art() {
   return s + '</svg>';
 }
 
+// small OpenStreetMap section around the location: 3×3 tiles, point in the middle
+const MAPZOOM = 8;
+function mapHtml(c) {
+  const loc = D.location || {};
+  if (!loc.latitude && !loc.longitude) return '';
+  const n = Math.pow(2, MAPZOOM), lat = loc.latitude * Math.PI / 180;
+  const xt = (loc.longitude + 180) / 360 * n, yt = (1 - Math.log(Math.tan(lat) + 1 / Math.cos(lat)) / Math.PI) / 2 * n;
+  const x0 = Math.floor(xt) - 1, y0 = Math.floor(yt) - 1;
+  let t = '';
+  for (let dx = 0; dx < 3; dx++) for (let dy = 0; dy < 3; dy++) {
+    const x = ((x0 + dx) % n + n) % n, y = y0 + dy;
+    if (y >= 0 && y < n) t += '<img alt="" src="https://tile.openstreetmap.org/' + MAPZOOM + '/' + x + '/' + y + '.png" style="left:' + dx * 256 + 'px;top:' + dy * 256 + 'px">';
+  }
+  const href = 'https://www.openstreetmap.org/?mlat=' + loc.latitude + '&mlon=' + loc.longitude + '#map=10/' + loc.latitude + '/' + loc.longitude;
+  return '<a class="map" href="' + href + '" target="_blank" rel="noopener" style="--c:' + c + '" data-fx="' + ((xt - x0) * 256) + '" data-fy="' + ((yt - y0) * 256) + '"><div class="tl">' + t + '</div><i class="pin"></i><span class="at">© OpenStreetMap</span></a>';
+}
+// shifts the tiles so the location is in the middle of the box
+function placeMap() {
+  const m = document.querySelector('.map');
+  if (!m) return;
+  const tl = m.querySelector('.tl');
+  tl.style.left = (m.clientWidth / 2 - parseFloat(m.dataset.fx)) + 'px';
+  tl.style.top = (m.clientHeight / 2 - parseFloat(m.dataset.fy)) + 'px';
+}
+window.addEventListener('resize', placeMap);
+
 function render() {
   if (!D) return;
   const pt = document.getElementById('pt');
@@ -156,7 +191,7 @@ function render() {
     h += '<div class="lv">' + esc(T('Allergy risk')) + ' <span>' + esc(T(LV[rl])) + '</span></div>'
       + '<div class="hn">' + esc(D.hint || (days.length ? '' : T('No data yet'))) + '</div>';
   }
-  h += '</div></div></div><div class="body">';
+  h += '</div></div>' + mapHtml(c) + '</div><div class="body">';
   if (D.error) h += '<div class="err">' + esc(D.error) + '</div>';
 
   if (!days.length) {
@@ -206,6 +241,7 @@ function render() {
   h += '<div class="ft"><span>' + esc(T('Source: Austrian Pollen Information Service, www.polleninformation.at')) + '</span>'
     + '<span>' + esc([D.country, D.fetched ? T('as of') + ' ' + D.fetched : ''].filter(Boolean).join(' · ')) + '</span>' + '</div></div>';
   pt.innerHTML = h;
+  placeMap();
 }
 
 // Automatic design: brightness of the card color of the visualization (html-sdk.js), otherwise prefers-color-scheme
