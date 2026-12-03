@@ -500,6 +500,7 @@ class PollenForecast extends IPSModule
             'hour'      => (int) date('G'),
             'fetched'   => $fetched > 0 ? date('d.m. H:i', $fetched) : '',
             'country'   => $this->CountryName(),
+            'name'      => IPS_GetName($this->InstanceID),
             'location'  => $this->GetLocation(),
             'error'     => $status >= 200 ? $this->StatusText($status) : '',
             't'         => $translate

@@ -22,8 +22,10 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .hero{position:relative;flex:0 0 auto;height:clamp(150px,30cqh,300px);background:linear-gradient(135deg,#1f5f3f 0%,#2f7d4f 45%,#8fae3c 100%) center/cover no-repeat;border-radius:0 0 12px 12px;overflow:hidden}
 .hero .art{position:absolute;inset:0;width:100%;height:100%}
 .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,0) 26%),linear-gradient(90deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.12) 30%,rgba(0,0,0,0) 50%)}
-.hc{position:absolute;inset:0;z-index:1;display:flex;align-items:center;gap:clamp(18px,3cqw,48px);padding:.5em 1.2em .6em 16px;color:#fff}
-.ring{position:relative;order:2;flex:none;height:86%;aspect-ratio:1;margin:0 .6em;border-radius:50%}
+.hc{position:absolute;inset:0;z-index:1;display:flex;align-items:center;gap:clamp(22px,3cqw,48px);padding:.6em 1.2em .6em 1.1em;color:#fff}
+.hcol{display:flex;flex-direction:column;gap:.45em;min-width:0;max-width:100%}
+.hcol .tn{font-size:1.15em;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);padding-left:2px}
+.ring{position:relative;flex:none;height:88%;aspect-ratio:1;margin:0 .4em 0 .6em;border-radius:50%}
 .ring>.rmap,.ring>.ri{box-shadow:0 0 0 clamp(7px,1.2cqh,13px) var(--c),0 0 clamp(14px,2.4cqh,26px) clamp(9px,1.6cqh,18px) color-mix(in srgb,var(--c) 60%,transparent),0 0 clamp(30px,5cqh,56px) clamp(14px,2.6cqh,28px) color-mix(in srgb,var(--c) 26%,transparent)}
 .ri{width:100%;height:100%;border-radius:50%;background:rgba(10,20,15,.62);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .ri b{font-size:3em;color:var(--c)}.ri small{opacity:.8}.ri svg.ic{width:45%;height:45%;color:var(--c)}
@@ -35,7 +37,7 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .rmap .pin b{font-size:2em;color:var(--c);text-shadow:0 0 3px #fff,0 0 3px #fff,0 3px 6px rgba(0,0,0,.6)}.rmap .pin small{display:none}
 @keyframes pu{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}
 .rmap .at{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);font-size:8px;line-height:1;padding:2px 4px;border-radius:3px;background:rgba(255,255,255,.7);color:#333;white-space:nowrap}
-.ht{order:1;align-self:flex-start;margin-top:2.3em;flex:0 1 auto;width:max-content;min-width:0;max-width:100%;background:rgba(8,14,11,.42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:.75em 1.1em .85em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.ht{width:max-content;min-width:0;max-width:100%;background:rgba(8,14,11,.42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:.75em 1.1em .85em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .ht .lv{font-size:2em;font-weight:700;line-height:1.1;display:flex;align-items:center;gap:.35em}.ht .lv span{color:var(--c)}
 .ht .hn{font-size:1.05em;opacity:.92;margin-top:.15em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nx{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;margin-top:.6em}
@@ -190,7 +192,7 @@ function render() {
   let h = (IMG ? '<div class="bgi" style="background-image:url(\'' + IMG + '\')"></div>' : '') + '<div class="hero' + (IMG ? ' img' : '') + '">' + (IMG ? '' : art())
     + '<div class="hc" style="--c:' + c + ';--p:' + ((risk || 0) * 10) + '%">'
     + ringHtml(quiet, risk)
-    + '<div class="ht">';
+    + '<div class="hcol">' + (D.name ? '<div class="tn">' + esc(D.name) + '</div>' : '') + '<div class="ht">';
   if (quiet) {
     h += '<div class="lv">' + esc(T('No pollen flight')) + '</div><div class="hn">' + esc(T('No pollen load in the next days')) + '</div>';
     if ((D.next || []).length) h += '<div class="nx"><em>' + esc(T('Next:')) + '</em>' + D.next.map(n => '<span>' + icon(n.cat) + esc(n.title) + ' ' + esc(n.in ? T('in season') : T('from') + ' ' + n.month) + '</span>').join('') + '</div>';
@@ -198,7 +200,7 @@ function render() {
     h += '<div class="lv">' + esc(T('Allergy risk')) + ' <span>' + esc(T(LV[rl])) + '</span></div>'
       + '<div class="hn">' + esc(D.hint || (days.length ? '' : T('No data yet'))) + '</div>';
   }
-  h += '</div></div></div><div class="body">';
+  h += '</div></div></div></div><div class="body">';
   if (D.error) h += '<div class="err">' + esc(D.error) + '</div>';
 
   if (!days.length) {
