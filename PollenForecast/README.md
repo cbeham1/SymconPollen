@@ -1,8 +1,8 @@
-# Pollen Forecast Austria
+# Pollen Forecast CH/DE/AT/FR/ES/...
 
 Pollen load per allergen and the allergy risk for today and the next three days from the official data interface of the
 **Austrian Pollen Information Service** ([www.polleninformation.at](https://www.polleninformation.at)).
-Besides Austria the interface also covers CH, DE, ES, FR, GB, IT, LV, LT, PL, SE, TR and UA.
+Countries: AT, CH, DE, ES, FR, GB, IT, LV, LT, PL, SE, TR and UA.
 
 ### Contents
 
@@ -32,7 +32,7 @@ Besides Austria the interface also covers CH, DE, ES, FR, GB, IT, LV, LT, PL, SE
 
 ### 3. Installation
 
-Module Store: search for "Pollen Forecast Austria". Then add an instance "Pollen Forecast Austria".
+Module Store: search for "Pollenflug" or "Pollen Forecast". Then add an instance "Pollen Forecast".
 
 ### 4. Configuration
 

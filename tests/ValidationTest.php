@@ -11,8 +11,8 @@ class ValidationTest extends TestCaseSymconValidation
         $this->validateLibrary(__DIR__ . '/..');
     }
 
-    public function testValidatePollenForecastAustria(): void
+    public function testValidatePollenForecast(): void
     {
-        $this->validateModule(__DIR__ . '/../PollenForecastAustria');
+        $this->validateModule(__DIR__ . '/../PollenForecast');
     }
 }

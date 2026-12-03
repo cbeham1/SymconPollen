@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 /**
- * Pollen Forecast Austria – pollen load per allergen and allergy risk for today and the next three days
+ * Pollen Forecast (CH/DE/AT/FR/ES/…) – pollen load per allergen and allergy risk for today and the next three days
  * from the official data interface of the Austrian Pollen Information Service (www.polleninformation.at).
  * Needs a personal API key (free for non-commercial use, request on polleninformation.at).
  * The instance itself is a tile (HTML SDK); optionally a compact status tile (HTML box) and one variable per allergen.
  */
-class PollenForecastAustria extends IPSModule
+class PollenForecast extends IPSModule
 {
     private const API_URL = 'https://www.polleninformation.at/api/forecast/public';
     private const LOCATION_CONTROL = '{45E97A63-F870-408A-B259-2933F7EABF74}';
@@ -150,7 +150,7 @@ class PollenForecastAustria extends IPSModule
             CURLOPT_TIMEOUT        => 20,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_HTTPHEADER     => ['Accept: application/json'],
-            CURLOPT_USERAGENT      => 'Symcon PollenForecastAustria/1.0'
+            CURLOPT_USERAGENT      => 'Symcon PollenForecast/1.1'
         ]);
         $response = curl_exec($curl);
         $error = curl_error($curl);

@@ -1,14 +1,17 @@
 {
     "id": "{05956BE5-9F3F-49F6-B2DB-93231807D98A}",
-    "name": "Pollen Forecast Austria",
+    "name": "Pollen Forecast",
     "type": 3,
     "vendor": "",
     "aliases": [
+        "Pollenflug CH/DE/AT/FR/ES/...",
         "Pollenflug Österreich",
+        "Pollenflug Deutschland",
+        "Pollenflug Schweiz",
         "Pollenwarndienst",
         "Polleninformation"
     ],
-    "url": "https://github.com/cbeham1/SymconPollen/blob/main/PollenForecastAustria/README.md",
+    "url": "https://github.com/cbeham1/SymconPollen/blob/main/PollenForecast/README.md",
     "parentRequirements": [],
     "childRequirements": [],
     "implemented": [],

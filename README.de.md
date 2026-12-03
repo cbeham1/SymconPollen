@@ -1,8 +1,8 @@
-# Pollenflug Österreich
+# Pollenflug CH/DE/AT/FR/ES/...
 
 Pollenbelastung je Allergen und Allergierisiko für heute und die nächsten drei Tage aus der offiziellen Datenschnittstelle
 des **Österreichischen Polleninformationsdienstes** ([www.polleninformation.at](https://www.polleninformation.at)).
-Neben Österreich liefert die Schnittstelle auch CH, DE, ES, FR, GB, IT, LV, LT, PL, SE, TR und UA.
+Länder: AT, CH, DE, ES, FR, GB, IT, LV, LT, PL, SE, TR und UA.
 
 ### Inhalt
 
@@ -32,7 +32,7 @@ Neben Österreich liefert die Schnittstelle auch CH, DE, ES, FR, GB, IT, LV, LT,
 
 ### 3. Installation
 
-Module Store: nach „Pollenflug Österreich“ suchen. Danach eine Instanz „Pollen Forecast Austria“ hinzufügen.
+Module Store: nach „Pollenflug“ suchen. Danach eine Instanz „Pollen Forecast“ hinzufügen.
 
 ### 4. Konfiguration
 
