@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{--l0:#8a96a3;--l1:#7bc96f;--l2:#f1c40f;--l3:#e67e22;--l4:#e74c3c;--calm:#5fb37a}
-.pt{--shade:28,31,35;--fg:#e8edf2;--sub:#9aa5b1;--box:rgba(255,255,255,.045);--box2:rgba(255,255,255,.07);--line:rgba(255,255,255,.09);--seg:rgba(255,255,255,.1)}
+.pt{--shade:28,31,35;--bg:var(--cardrgb,var(--shade));--fg:#e8edf2;--sub:#9aa5b1;--box:rgba(255,255,255,.045);--box2:rgba(255,255,255,.07);--line:rgba(255,255,255,.09);--seg:rgba(255,255,255,.1)}
 .pt.vl{--shade:244,246,249;--fg:#1f2933;--sub:#5b6672;--box:rgba(0,0,0,.035);--box2:rgba(0,0,0,.055);--line:rgba(0,0,0,.09);--seg:rgba(0,0,0,.09)}
 html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 *{box-sizing:border-box}
@@ -13,24 +13,33 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
 /* own image behind the whole tile, fading out towards the bottom */
-.bgi{position:absolute;inset:0;z-index:0;background:center 35%/cover no-repeat;filter:saturate(.85);-webkit-mask-image:linear-gradient(180deg,#000 0,#000 22%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.12) 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 22%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.12) 80%,transparent 100%)}
-.bgi:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--shade),.4) 0,rgba(var(--shade),.5) 25%,rgba(var(--shade),.6) 100%)}
+.bgi{position:absolute;inset:0;z-index:0;background:center 35%/cover no-repeat;filter:saturate(.85)}
+.bgi:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--bg),.38) 0,rgba(var(--bg),.5) 26%,rgba(var(--bg),.82) 50%,rgba(var(--bg),.97) 72%,rgb(var(--bg)) 88%)}
 .hero,.body{position:relative;z-index:1}
 .hero.img{background:none}
 /* header: drawn motif when no image is selected */
-.hero{position:relative;flex:0 0 auto;height:clamp(105px,25cqh,250px);background:linear-gradient(135deg,#1f5f3f 0%,#2f7d4f 45%,#8fae3c 100%) center/cover no-repeat;border-radius:0 0 12px 12px;overflow:hidden}
+.hero{position:relative;flex:0 0 auto;height:clamp(150px,30cqh,300px);background:linear-gradient(135deg,#1f5f3f 0%,#2f7d4f 45%,#8fae3c 100%) center/cover no-repeat;border-radius:0 0 12px 12px;overflow:hidden}
 .hero .art{position:absolute;inset:0;width:100%;height:100%}
 .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,0) 26%),linear-gradient(90deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.12) 30%,rgba(0,0,0,0) 50%)}
-.hc{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;align-items:flex-end;gap:1em;padding:.9em 1.1em;color:#fff}
-.ring{flex:none;width:clamp(62px,min(14cqw,19cqh),116px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) var(--p),rgba(255,255,255,.25) 0);box-shadow:0 2px 10px rgba(0,0,0,.35)}
-.ring div{width:80%;aspect-ratio:1;border-radius:50%;background:rgba(10,20,15,.62);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-.ring b{font-size:2em;color:var(--c)}.ring small{font-size:.75em;opacity:.8}
-.ring svg.ic{width:50%;height:50%;color:var(--c)}
-.ht{min-width:0;text-shadow:0 1px 4px rgba(0,0,0,.7)}
-.ht .lv{font-size:1.45em;font-weight:700;display:flex;align-items:center;gap:.4em}.ht .lv span{color:var(--c)}
-.ht .hn{font-size:.95em;opacity:.95;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.nx{display:flex;flex-wrap:wrap;gap:.35em;margin-top:.45em}
-.nx span{display:flex;align-items:center;gap:.3em;font-size:.85em;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:1em;padding:.15em .65em .15em .45em;backdrop-filter:blur(3px)}
+.hc{position:absolute;left:0;right:0;top:2.3em;bottom:0;z-index:1;display:flex;align-items:center;gap:clamp(12px,2.2cqw,32px);padding:.3em 1.2em .7em 1em;color:#fff}
+.ring{position:relative;flex:none;height:96%;aspect-ratio:1;border-radius:50%;padding:clamp(7px,1.1cqh,13px);background:conic-gradient(from 0deg,color-mix(in srgb,var(--c) 30%,transparent) 0,var(--c) var(--p),rgba(255,255,255,.22) var(--p));box-shadow:0 4px 22px rgba(0,0,0,.5)}
+.ring.q{background:conic-gradient(from 210deg,#c8f0b0,#6fcf86,#2e8b57,#1d5e3c,#6fcf86,#c8f0b0)}
+.ri{width:100%;height:100%;border-radius:50%;background:rgba(10,20,15,.62);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ri b{font-size:3em;color:var(--c)}.ri small{opacity:.8}.ri svg.ic{width:45%;height:45%;color:var(--c)}
+.rmap{position:relative;display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#3a4048}
+.rmap .tl{position:absolute;left:0;top:0;width:768px;height:768px}
+.rmap .tl img{position:absolute;width:256px;height:256px;filter:saturate(.8) brightness(.95)}
+.rmap .pin{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:#fff;animation:pu 2.6s ease-in-out infinite}
+.rmap .pin svg.ic{width:100%;height:100%;color:var(--c);stroke-width:2.3;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.rmap .pin b{font-size:2.6em;color:var(--c);text-shadow:0 0 3px #fff,0 0 3px #fff,0 3px 6px rgba(0,0,0,.6)}.rmap .pin small{display:none}
+@keyframes pu{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}
+.rmap .at{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);font-size:8px;line-height:1;padding:2px 4px;border-radius:3px;background:rgba(255,255,255,.7);color:#333;white-space:nowrap}
+.ht{min-width:0;max-width:min(62%,46em);background:rgba(8,14,11,.42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:.75em 1.1em .85em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.ht .lv{font-size:2em;font-weight:700;line-height:1.1;display:flex;align-items:center;gap:.35em}.ht .lv span{color:var(--c)}
+.ht .hn{font-size:1.05em;opacity:.92;margin-top:.15em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nx{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;margin-top:.6em}
+.nx em{font-style:normal;font-size:.75em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-right:.2em}
+.nx span{display:flex;align-items:center;gap:.35em;font-size:.95em;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:1em;padding:.2em .75em .2em .5em}
 
 .body{flex:1;min-height:0;display:flex;flex-direction:column;gap:.6em;padding:.7em 1em 1.1em}
 .err{border:1px solid var(--l3);color:var(--l3);border-radius:8px;padding:.4em .7em;font-size:.9em}
@@ -66,15 +75,6 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .chip.nx1{background:var(--box2);outline:1px solid color-mix(in srgb,var(--l1) 45%,transparent)}.chip.nx1 svg{color:var(--l1)}
 .chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip small{margin-left:auto;color:var(--sub);font-size:.78em;white-space:nowrap}
-
-/* location map (OpenStreetMap tiles) */
-.map{position:absolute;z-index:2;right:1em;top:2.7em;bottom:.9em;aspect-ratio:1.55;max-width:34%;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.35);box-shadow:0 3px 14px rgba(0,0,0,.45);background:#3a4048;display:block}
-.map .tl{position:absolute;left:0;top:0;width:768px;height:768px}
-.map .tl img{position:absolute;width:256px;height:256px;filter:saturate(.75) brightness(.92)}
-.map .pin{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 0 var(--c);animation:pu 2.2s infinite}
-@keyframes pu{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 70%,transparent)}70%{box-shadow:0 0 0 14px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.map .at{position:absolute;right:0;bottom:0;font-size:9px;line-height:1;padding:2px 4px;background:rgba(255,255,255,.75);color:#333;border-top-left-radius:4px}
-@container (max-width:620px){.map{display:none}}
 
 /* pollen calendar (typical season) */
 .cal{flex:1;min-height:0;display:grid;grid-template-columns:minmax(10em,1.4fr) repeat(12,minmax(1.6em,1fr));grid-template-rows:auto;grid-auto-rows:minmax(1.7em,1fr);row-gap:0;position:relative}
@@ -139,9 +139,9 @@ function art() {
   return s + '</svg>';
 }
 
-// small OpenStreetMap section around the location: 3×3 tiles, point in the middle
+// OpenStreetMap section around the location inside the ring: 3×3 tiles, location in the middle
 const MAPZOOM = 8;
-function mapHtml(c) {
+function mapHtml(value) {
   const loc = D.location || {};
   if (!loc.latitude && !loc.longitude) return '';
   const n = Math.pow(2, MAPZOOM), lat = loc.latitude * Math.PI / 180;
@@ -153,17 +153,23 @@ function mapHtml(c) {
     if (y >= 0 && y < n) t += '<img alt="" src="https://tile.openstreetmap.org/' + MAPZOOM + '/' + x + '/' + y + '.png" style="left:' + dx * 256 + 'px;top:' + dy * 256 + 'px">';
   }
   const href = 'https://www.openstreetmap.org/?mlat=' + loc.latitude + '&mlon=' + loc.longitude + '#map=10/' + loc.latitude + '/' + loc.longitude;
-  return '<a class="map" href="' + href + '" target="_blank" rel="noopener" style="--c:' + c + '" data-fx="' + ((xt - x0) * 256) + '" data-fy="' + ((yt - y0) * 256) + '"><div class="tl">' + t + '</div><i class="pin"></i><span class="at">© OpenStreetMap</span></a>';
+  return '<a class="rmap" href="' + href + '" target="_blank" rel="noopener" data-fx="' + ((xt - x0) * 256) + '" data-fy="' + ((yt - y0) * 256) + '"><div class="tl">' + t + '</div><i class="pin">' + value + '</i><span class="at">© OpenStreetMap</span></a>';
 }
-// shifts the tiles so the location is in the middle of the box
+// shifts the tiles so the location is in the middle of the circle
 function placeMap() {
-  const m = document.querySelector('.map');
+  const m = document.querySelector('.rmap');
   if (!m) return;
   const tl = m.querySelector('.tl');
   tl.style.left = (m.clientWidth / 2 - parseFloat(m.dataset.fx)) + 'px';
   tl.style.top = (m.clientHeight / 2 - parseFloat(m.dataset.fy)) + 'px';
 }
 window.addEventListener('resize', placeMap);
+
+function ringHtml(quiet, risk) {
+  const value = quiet ? icon('calm') : '<b>' + (risk === null ? '–' : risk) + '</b><small>/10</small>';
+  const map = mapHtml(value);
+  return '<div class="ring' + (quiet ? ' q' : '') + '">' + (map || '<div class="ri">' + value + '</div>') + '</div>';
+}
 
 function render() {
   if (!D) return;
@@ -182,16 +188,16 @@ function render() {
   // header
   let h = (IMG ? '<div class="bgi" style="background-image:url(\'' + IMG + '\')"></div>' : '') + '<div class="hero' + (IMG ? ' img' : '') + '">' + (IMG ? '' : art())
     + '<div class="hc" style="--c:' + c + ';--p:' + ((risk || 0) * 10) + '%">'
-    + '<div class="ring"><div>' + (quiet ? icon('calm') : '<b>' + (risk === null ? '–' : risk) + '</b><small>/10</small>') + '</div></div>'
+    + ringHtml(quiet, risk)
     + '<div class="ht">';
   if (quiet) {
     h += '<div class="lv">' + esc(T('No pollen flight')) + '</div><div class="hn">' + esc(T('No pollen load in the next days')) + '</div>';
-    if ((D.next || []).length) h += '<div class="nx">' + D.next.map(n => '<span>' + icon(n.cat) + esc(n.title) + ' ' + esc(n.in ? T('in season') : T('from') + ' ' + n.month) + '</span>').join('') + '</div>';
+    if ((D.next || []).length) h += '<div class="nx"><em>' + esc(T('Next:')) + '</em>' + D.next.map(n => '<span>' + icon(n.cat) + esc(n.title) + ' ' + esc(n.in ? T('in season') : T('from') + ' ' + n.month) + '</span>').join('') + '</div>';
   } else {
     h += '<div class="lv">' + esc(T('Allergy risk')) + ' <span>' + esc(T(LV[rl])) + '</span></div>'
       + '<div class="hn">' + esc(D.hint || (days.length ? '' : T('No data yet'))) + '</div>';
   }
-  h += '</div></div>' + mapHtml(c) + '</div><div class="body">';
+  h += '</div></div></div><div class="body">';
   if (D.error) h += '<div class="err">' + esc(D.error) + '</div>';
 
   if (!days.length) {
@@ -250,6 +256,8 @@ function autoTheme(el) {
   const lum = n => { let v = s.getPropertyValue(n).replace(/[^0-9a-f]/gi, ''); if (v.length < 6) return -1; v = v.length === 8 && /^ff/i.test(v) ? v.slice(2) : v.slice(0, 6); const c = parseInt(v, 16); return 0.299 * (c >> 16) + 0.587 * (c >> 8 & 255) + 0.114 * (c & 255); };
   const b = lum('--card-color'), f = lum('--content-color');
   if (b >= 0) el.classList.add(b < (f < 0 ? 128 : f) ? 'vd' : 'vl');
+  let v = s.getPropertyValue('--card-color').replace(/[^0-9a-f]/gi, '');
+  if (v.length >= 6) { v = v.length === 8 && /^ff/i.test(v) ? v.slice(2) : v.slice(0, 6); const c = parseInt(v, 16); el.style.setProperty('--cardrgb', (c >> 16) + ',' + (c >> 8 & 255) + ',' + (c & 255)); }
   else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) el.classList.add('vl');
 }
 
