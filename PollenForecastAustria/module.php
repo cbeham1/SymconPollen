@@ -1,0 +1,489 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Pollen Forecast Austria – pollen load per allergen and allergy risk for today and the next three days
+ * from the official data interface of the Austrian Pollen Information Service (www.polleninformation.at).
+ * Needs a personal API key (free for non-commercial use, request on polleninformation.at).
+ * The instance itself is a tile (HTML SDK); optionally a compact status tile (HTML box) and one variable per allergen.
+ */
+class PollenForecastAustria extends IPSModule
+{
+    private const API_URL = 'https://www.polleninformation.at/api/forecast/public';
+    private const LOCATION_CONTROL = '{45E97A63-F870-408A-B259-2933F7EABF74}';
+    private const STATUS_NO_KEY = 201;
+    private const STATUS_NO_LOCATION = 202;
+    private const STATUS_INVALID_KEY = 203;
+    private const STATUS_CONNECTION = 204;
+    private const COUNTRIES = ['AT', 'CH', 'DE', 'ES', 'FR', 'GB', 'IT', 'LV', 'LT', 'PL', 'SE', 'TR', 'UA'];
+    private const LEVEL_COLORS = ['#8a96a3', '#7bc96f', '#f1c40f', '#e67e22', '#e74c3c'];
+
+    public function Create(): void
+    {
+        parent::Create();
+
+        $this->RegisterPropertyString('ApiKey', '');
+        $this->RegisterPropertyString('Country', 'AT');
+        $this->RegisterPropertyString('Language', 'de');
+        $this->RegisterPropertyString('Location', '{"latitude":0,"longitude":0}');
+        $this->RegisterPropertyInteger('UpdateInterval', 4);
+        $this->RegisterPropertyInteger('ImageMedia', 0);
+        $this->RegisterPropertyInteger('TileTheme', 0);
+        $this->RegisterPropertyBoolean('OnlyLoaded', false);
+        $this->RegisterPropertyBoolean('ShowStatusTile', true);
+        $this->RegisterPropertyBoolean('AllergenVariables', true);
+
+        $this->RegisterAttributeString('Data', '');
+        $this->RegisterAttributeInteger('Fetched', 0);
+        $this->RegisterAttributeString('LastError', '');
+
+        $this->RegisterTimer('Update', 0, 'POLAT_Update($_IPS[\'TARGET\']);');
+        $this->RegisterTimer('DayChange', 0, 'POLAT_DayChange($_IPS[\'TARGET\']);');
+        $this->SetVisualizationType(1);
+    }
+
+    public function ApplyChanges(): void
+    {
+        parent::ApplyChanges();
+
+        $this->RegisterVariableString('Hint', $this->Translate('Daily hint'), '', 1);
+        $this->RegisterVariableInteger('RiskToday', $this->Translate('Allergy risk today (0-10)'), '', 2);
+        $this->RegisterVariableInteger('RiskTomorrow', $this->Translate('Allergy risk tomorrow (0-10)'), '', 3);
+        $this->RegisterVariableInteger('LastUpdate', $this->Translate('Last update'), '~UnixTimestamp', 4);
+        $this->MaintainVariable('StatusTile', $this->Translate('Status tile'), VARIABLETYPE_STRING, '~HTMLBox', 5, $this->ReadPropertyBoolean('ShowStatusTile'));
+        if (!$this->ReadPropertyBoolean('AllergenVariables')) {
+            foreach (IPS_GetChildrenIDs($this->InstanceID) as $child) {
+                $ident = IPS_GetObject($child)['ObjectIdent'];
+                if (str_starts_with($ident, 'Allergen')) {
+                    $this->UnregisterVariable($ident);
+                }
+            }
+        }
+
+        foreach ($this->GetReferenceList() as $reference) {
+            $this->UnregisterReference($reference);
+        }
+        $media = $this->ReadPropertyInteger('ImageMedia');
+        if ($media > 0 && IPS_MediaExists($media)) {
+            $this->RegisterReference($media);
+        }
+
+        $this->SetTimerInterval('DayChange', $this->MillisecondsToMidnight());
+        $status = $this->CheckConfiguration();
+        if ($status !== IS_ACTIVE) {
+            $this->SetStatus($status);
+            $this->SetTimerInterval('Update', 0);
+            $this->Render();
+            return;
+        }
+        $this->SetTimerInterval('Update', max(1, $this->ReadPropertyInteger('UpdateInterval')) * 3600 * 1000);
+        if (IPS_GetKernelRunlevel() === KR_READY) {
+            $this->Update();
+        } else {
+            $this->RegisterMessage(0, IPS_KERNELSTARTED);
+            $this->Render();
+        }
+    }
+
+    public function MessageSink($TimeStamp, $SenderID, $Message, $Data): void
+    {
+        if ($Message === IPS_KERNELSTARTED) {
+            $this->UnregisterMessage(0, IPS_KERNELSTARTED);
+            $this->Update();
+        }
+    }
+
+    public function GetConfigurationForm(): string
+    {
+        $form = json_decode((string) file_get_contents(__DIR__ . '/form.json'), true);
+        $options = [];
+        foreach (self::COUNTRIES as $country) {
+            $options[] = ['caption' => $country, 'value' => $country];
+        }
+        foreach ($form['elements'] as &$element) {
+            if (($element['type'] ?? '') === 'ExpansionPanel') {
+                foreach ($element['items'] as &$item) {
+                    if (($item['name'] ?? '') === 'Country') {
+                        $item['options'] = $options;
+                    }
+                }
+                unset($item);
+            }
+        }
+        unset($element);
+        $error = $this->ReadAttributeString('LastError');
+        $fetched = $this->ReadAttributeInteger('Fetched');
+        $form['actions'][1]['caption'] = $fetched > 0
+            ? sprintf($this->Translate('Last successful update: %s'), date('d.m.Y H:i', $fetched)) . ($error !== '' ? ' – ' . $error : '')
+            : ($error !== '' ? $error : $this->Translate('No data yet'));
+        return (string) json_encode($form);
+    }
+
+    public function GetVisualizationTile(): string
+    {
+        $data = $this->TileData();
+        $data['img'] = $this->ImageDataURL();
+        $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
+        return str_replace('/*__DATA__*/null', (string) $json, (string) file_get_contents(__DIR__ . '/tile.html'));
+    }
+
+    /** Loads the forecast from polleninformation.at and updates variables and tiles. */
+    public function Update(): bool
+    {
+        $status = $this->CheckConfiguration();
+        if ($status !== IS_ACTIVE) {
+            $this->SetStatus($status);
+            return false;
+        }
+        $location = $this->GetLocation();
+        $url = self::API_URL . '?' . http_build_query([
+            'country'   => $this->ReadPropertyString('Country'),
+            'lang'      => $this->ReadPropertyString('Language'),
+            'latitude'  => round($location['latitude'], 4),
+            'longitude' => round($location['longitude'], 4),
+            'apikey'    => trim($this->ReadPropertyString('ApiKey'))
+        ]);
+        $curl = curl_init($url);
+        curl_setopt_array($curl, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 20,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_HTTPHEADER     => ['Accept: application/json'],
+            CURLOPT_USERAGENT      => 'Symcon PollenForecastAustria/1.0'
+        ]);
+        $response = curl_exec($curl);
+        $error = curl_error($curl);
+        $http = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
+
+        $json = is_string($response) ? json_decode($response, true) : null;
+        if (is_array($json) && isset($json['error'])) {
+            $this->Fail(self::STATUS_INVALID_KEY, sprintf($this->Translate('Error of the data interface: %s'), (string) $json['error']));
+            return false;
+        }
+        if ($response === false || $http !== 200 || !is_array($json) || !isset($json['contamination']) || !is_array($json['contamination'])) {
+            $this->Fail(self::STATUS_CONNECTION, sprintf($this->Translate('Connection error (HTTP %d) %s'), $http, $error));
+            return false;
+        }
+
+        $this->WriteAttributeString('Data', (string) json_encode($json));
+        $this->WriteAttributeInteger('Fetched', time());
+        $this->WriteAttributeString('LastError', '');
+        $this->SetValue('LastUpdate', time());
+        $this->SetStatus(IS_ACTIVE);
+        $this->Render();
+        return true;
+    }
+
+    /** Called shortly after midnight: today's values move one day on, then fresh data is loaded. */
+    public function DayChange(): void
+    {
+        $this->SetTimerInterval('DayChange', $this->MillisecondsToMidnight());
+        $this->Render();
+        if ($this->CheckConfiguration() === IS_ACTIVE) {
+            $this->Update();
+        }
+    }
+
+    private function Fail(int $status, string $message): void
+    {
+        $previous = $this->ReadAttributeString('LastError');
+        $this->WriteAttributeString('LastError', $message);
+        if ($previous !== $message) {
+            $this->LogMessage($message, KL_WARNING);
+        }
+        // keep the last data, the forecast stays usable for some days
+        $this->SetStatus($status);
+        $this->Render();
+    }
+
+    private function CheckConfiguration(): int
+    {
+        if (trim($this->ReadPropertyString('ApiKey')) === '') {
+            return self::STATUS_NO_KEY;
+        }
+        $location = $this->GetLocation();
+        if ($location['latitude'] == 0 && $location['longitude'] == 0) {
+            return self::STATUS_NO_LOCATION;
+        }
+        return IS_ACTIVE;
+    }
+
+    /** Own location or, if not set, the location of the location control. */
+    private function GetLocation(): array
+    {
+        $location = json_decode($this->ReadPropertyString('Location'), true);
+        $lat = (float) ($location['latitude'] ?? 0);
+        $lon = (float) ($location['longitude'] ?? 0);
+        if ($lat == 0 && $lon == 0) {
+            $ids = IPS_GetInstanceListByModuleID(self::LOCATION_CONTROL);
+            if ($ids !== []) {
+                $location = json_decode((string) @IPS_GetProperty($ids[0], 'Location'), true);
+                $lat = (float) ($location['latitude'] ?? 0);
+                $lon = (float) ($location['longitude'] ?? 0);
+            }
+        }
+        return ['latitude' => $lat, 'longitude' => $lon];
+    }
+
+    private function MillisecondsToMidnight(): int
+    {
+        $next = mktime(0, 2, 0, (int) date('n'), (int) date('j') + 1, (int) date('Y'));
+        return max(60, $next - time()) * 1000;
+    }
+
+    /** Number of calendar days between the download and today (data index 1 = day of download). */
+    private function DayOffset(): int
+    {
+        $fetched = $this->ReadAttributeInteger('Fetched');
+        if ($fetched <= 0) {
+            return 0;
+        }
+        $from = mktime(0, 0, 0, (int) date('n', $fetched), (int) date('j', $fetched), (int) date('Y', $fetched));
+        $to = mktime(0, 0, 0, (int) date('n'), (int) date('j'), (int) date('Y'));
+        return max(0, (int) round(($to - $from) / 86400));
+    }
+
+    /** Forecast from today on: days (risk, hourly risk) and allergens (levels per day). */
+    private function Forecast(): array
+    {
+        $raw = json_decode($this->ReadAttributeString('Data'), true);
+        if (!is_array($raw)) {
+            return ['days' => [], 'allergens' => []];
+        }
+        $offset = $this->DayOffset();
+        $days = [];
+        for ($i = 1 + $offset; $i <= 4; $i++) {
+            $hourly = $raw['allergyrisk_hourly']['allergyrisk_hourly_' . $i] ?? [];
+            $days[] = [
+                'risk'   => isset($raw['allergyrisk']['allergyrisk_' . $i]) ? (int) $raw['allergyrisk']['allergyrisk_' . $i] : null,
+                'hourly' => is_array($hourly) ? array_map('intval', array_values($hourly)) : []
+            ];
+        }
+        $allergens = [];
+        foreach ($raw['contamination'] ?? [] as $entry) {
+            if (!is_array($entry) || !isset($entry['poll_id'])) {
+                continue;
+            }
+            $levels = [];
+            for ($i = 1 + $offset; $i <= 4; $i++) {
+                $levels[] = max(0, min(4, (int) ($entry['contamination_' . $i] ?? 0)));
+            }
+            $allergens[] = ['id' => (int) $entry['poll_id'], 'title' => trim((string) ($entry['poll_title'] ?? '')), 'levels' => $levels];
+        }
+        return ['days' => $days, 'allergens' => $allergens];
+    }
+
+    private function LevelName(int $level): string
+    {
+        return $this->Translate(['none', 'low', 'moderate', 'high', 'very high'][max(0, min(4, $level))]);
+    }
+
+    private function RiskLevel(?int $risk): int
+    {
+        if ($risk === null || $risk <= 0) {
+            return 0;
+        }
+        return $risk <= 3 ? 1 : ($risk <= 6 ? 2 : ($risk <= 8 ? 3 : 4));
+    }
+
+    /** Short name of an allergen: "Gräser (Poaceae)" → "Gräser". */
+    private function ShortTitle(string $title): string
+    {
+        $short = trim((string) preg_replace('/\s*\(.*\)\s*$/u', '', $title));
+        return $short === '' ? $title : $short;
+    }
+
+    /** Hint for today, e.g. "Allergierisiko mäßig (5/10). Gräser hoch, Birke gering." */
+    private function HintText(array $forecast): string
+    {
+        if ($forecast['days'] === []) {
+            return '';
+        }
+        $risk = $forecast['days'][0]['risk'];
+        $loaded = array_filter($forecast['allergens'], fn ($a) => $a['levels'][0] > 0);
+        if (($risk ?? 0) <= 0 && $loaded === []) {
+            return $this->Translate('No load.');
+        }
+        usort($loaded, fn ($a, $b) => $b['levels'][0] <=> $a['levels'][0]);
+        $parts = [];
+        foreach (array_slice($loaded, 0, 4) as $allergen) {
+            $parts[] = $this->ShortTitle($allergen['title']) . ' ' . $this->LevelName($allergen['levels'][0]);
+        }
+        $text = sprintf($this->Translate('Allergy risk %s (%d/10).'), $this->LevelName($this->RiskLevel($risk)), (int) $risk);
+        return $parts === [] ? $text : $text . ' ' . implode(', ', $parts) . '.';
+    }
+
+    private function DayLabels(int $count): array
+    {
+        $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        $labels = [];
+        for ($i = 0; $i < $count; $i++) {
+            $ts = strtotime('+' . $i . ' day');
+            $labels[] = [
+                'name' => $i === 0 ? $this->Translate('Today') : ($i === 1 ? $this->Translate('Tomorrow') : $this->Translate($weekdays[(int) date('w', $ts)])),
+                'date' => date('j.n.', $ts)
+            ];
+        }
+        return $labels;
+    }
+
+    /** Writes variables, status tile and the instance tile. */
+    private function Render(): void
+    {
+        $forecast = $this->Forecast();
+        $this->SetValueIfChanged('Hint', $this->HintText($forecast));
+        $this->SetValueIfChanged('RiskToday', (int) ($forecast['days'][0]['risk'] ?? 0));
+        $this->SetValueIfChanged('RiskTomorrow', (int) ($forecast['days'][1]['risk'] ?? 0));
+        if ($this->ReadPropertyBoolean('AllergenVariables')) {
+            foreach ($forecast['allergens'] as $index => $allergen) {
+                $ident = 'Allergen' . $allergen['id'];
+                $this->MaintainVariable($ident, $this->ShortTitle($allergen['title']) . ' (0-4)', VARIABLETYPE_INTEGER, '', 100 + $index, true);
+                $this->SetValueIfChanged($ident, $allergen['levels'][0]);
+            }
+        }
+        if ($this->ReadPropertyBoolean('ShowStatusTile')) {
+            $this->SetValueIfChanged('StatusTile', $this->StatusTileHTML($forecast));
+        }
+        $this->UpdateVisualizationValue((string) json_encode($this->TileData($forecast), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
+
+    private function SetValueIfChanged(string $ident, $value): void
+    {
+        if (@$this->GetIDForIdent($ident) && $this->GetValue($ident) !== $value) {
+            $this->SetValue($ident, $value);
+        }
+    }
+
+    private function TileData(?array $forecast = null): array
+    {
+        $forecast ??= $this->Forecast();
+        $theme = $this->ReadPropertyInteger('TileTheme');
+        $translate = [];
+        foreach (['Allergy risk', 'Today', 'Tomorrow', 'Allergy risk in the course of the day', 'No data yet', 'No pollen load',
+            'Source: Austrian Pollen Information Service, www.polleninformation.at', 'as of', 'none', 'low', 'moderate', 'high', 'very high'] as $text) {
+            $translate[$text] = $this->Translate($text);
+        }
+        $status = $this->GetStatus();
+        $fetched = $this->ReadAttributeInteger('Fetched');
+        return [
+            'theme'     => $theme,
+            'onlyLoaded'=> $this->ReadPropertyBoolean('OnlyLoaded'),
+            'days'      => $forecast['days'],
+            'labels'    => $this->DayLabels(count($forecast['days'])),
+            'allergens' => $forecast['allergens'],
+            'hint'      => $this->HintText($forecast),
+            'hour'      => (int) date('G'),
+            'fetched'   => $fetched > 0 ? date('d.m. H:i', $fetched) : '',
+            'error'     => $status >= 200 ? $this->StatusText($status) : '',
+            't'         => $translate
+        ];
+    }
+
+    private function StatusText(int $status): string
+    {
+        switch ($status) {
+            case self::STATUS_NO_KEY:
+                return $this->Translate('Please enter the API key of polleninformation.at');
+            case self::STATUS_NO_LOCATION:
+                return $this->Translate('No location set');
+            case self::STATUS_INVALID_KEY:
+                return $this->ReadAttributeString('LastError');
+            default:
+                return $this->Translate('Connection error, showing the last data');
+        }
+    }
+
+    /** Image of the selected media object as data URL (only sent with the initial tile). */
+    private function ImageDataURL(): string
+    {
+        $media = $this->ReadPropertyInteger('ImageMedia');
+        if ($media <= 0 || !IPS_MediaExists($media)) {
+            return '';
+        }
+        $info = IPS_GetMedia($media);
+        if ((int) $info['MediaType'] !== MEDIATYPE_IMAGE) {
+            return '';
+        }
+        $content = (string) @IPS_GetMediaContent($media);
+        if ($content === '') {
+            return '';
+        }
+        $extension = strtolower(pathinfo((string) $info['MediaFile'], PATHINFO_EXTENSION));
+        $mime = ['png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp', 'svg' => 'image/svg+xml'][$extension] ?? 'image/jpeg';
+        return 'data:' . $mime . ';base64,' . $content;
+    }
+
+    /** Compact status tile: allergy risk today as ring, main allergens, tomorrow. */
+    private function StatusTileHTML(array $forecast): string
+    {
+        $e = fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+        $today = $forecast['days'][0]['risk'] ?? null;
+        $tomorrow = $forecast['days'][1]['risk'] ?? null;
+        $level = $this->RiskLevel($today);
+        $color = self::LEVEL_COLORS[$level];
+        $percent = $today === null ? 0 : max(0, min(10, $today)) * 10;
+
+        $loaded = array_filter($forecast['allergens'], fn ($a) => $a['levels'][0] > 0);
+        usort($loaded, fn ($a, $b) => $b['levels'][0] <=> $a['levels'][0]);
+        $rows = '';
+        foreach (array_slice($loaded, 0, 3) as $allergen) {
+            $l = $allergen['levels'][0];
+            $rows .= '<div class="pr"><i style="background:' . self::LEVEL_COLORS[$l] . '"></i><span>' . $e($this->ShortTitle($allergen['title']))
+                . '</span><b>' . $e($this->LevelName($l)) . '</b></div>';
+        }
+        if ($rows === '') {
+            $rows = '<div class="pr"><i style="background:' . self::LEVEL_COLORS[1] . '"></i><span>'
+                . $e($forecast['days'] === [] ? $this->Translate('No data yet') : $this->Translate('No pollen load')) . '</span></div>';
+        }
+        $sub = $tomorrow === null ? '' : $this->Translate('Tomorrow') . ': ' . $this->LevelName($this->RiskLevel($tomorrow)) . ' (' . $tomorrow . '/10)';
+        $status = $this->GetStatus();
+        if ($status >= 200) {
+            $sub = $this->StatusText($status);
+        }
+
+        $dark = '--fg:#eef2f6;--sub:#97a3af;--ring:rgba(255,255,255,.1);--card:linear-gradient(160deg,#232a31,#1a1f25)';
+        $light = '--fg:#1f2933;--sub:#66717d;--ring:rgba(0,0,0,.08);--card:linear-gradient(160deg,#ffffff,#f1f4f8)';
+        $theme = $this->ReadPropertyInteger('TileTheme');
+        $vars = '.pw{' . ($theme === 2 ? $light : $dark) . '}';
+        if ($theme === 0) {
+            $vars .= '@media (prefers-color-scheme: light){.pw:not(.vd){' . $light . '}}.pw.vl{' . $light . '}';
+        }
+        $css = '<style>'
+            . 'html,body{margin:0;height:100%;background:transparent;font-family:"Segoe UI",Arial,sans-serif;overflow:hidden}'
+            . '.pw{height:100%;min-height:110px;box-sizing:border-box;container-type:size;border:1px solid ' . $color . '55;border-left:4px solid ' . $color . ';border-radius:12px;background:var(--card);color:var(--fg);overflow:hidden}'
+            . '.pw *{box-sizing:border-box}'
+            . '.px{height:100%;display:flex;align-items:center;gap:clamp(8px,4cqw,18px);padding:clamp(8px,6cqh,16px) clamp(10px,4cqw,18px)}'
+            . '.pg{flex:none;width:clamp(56px,min(26cqw,70cqh),120px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;'
+            . 'background:conic-gradient(' . $color . ' ' . $percent . '%,var(--ring) 0)}'
+            . '.pg div{width:78%;aspect-ratio:1;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}'
+            . '.pg b{font-size:clamp(18px,min(10cqw,26cqh),40px);color:' . $color . '}.pg small{font-size:clamp(9px,min(3cqw,8cqh),12px);color:var(--sub)}'
+            . '.pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(2px,2cqh,6px)}'
+            . '.ph{font-size:clamp(13px,min(5cqw,12cqh),18px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+            . '.ph span{color:' . $color . '}'
+            . '.pr{display:flex;align-items:center;gap:6px;font-size:clamp(11px,min(3.8cqw,10cqh),15px);white-space:nowrap}'
+            . '.pr i{width:.65em;height:.65em;border-radius:50%;flex:none}.pr span{overflow:hidden;text-overflow:ellipsis}.pr b{margin-left:auto;font-weight:600}'
+            . '.ps{font-size:clamp(10px,min(3.2cqw,9cqh),13px);color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+            . $vars
+            . '</style>';
+
+        return $css . '<div class="pw"><div class="px">'
+            . '<div class="pg"><div><b>' . ($today === null ? '–' : (int) $today) . '</b><small>/10</small></div></div>'
+            . '<div class="pt"><div class="ph">' . $e($this->Translate('Pollen')) . ' <span>' . $e($this->LevelName($level)) . '</span></div>'
+            . $rows
+            . ($sub !== '' ? '<div class="ps">' . $e($sub) . '</div>' : '')
+            . '</div></div></div>'
+            . ($theme === 0 ? $this->ThemeScript('pw') : '');
+    }
+
+    /** Automatic design: follows the card/text colors that the tile visualization passes to HTML content, otherwise prefers-color-scheme. */
+    private function ThemeScript(string $class): string
+    {
+        return '<script>(function(){var s=getComputedStyle(document.documentElement);'
+            . 'function l(n){var v=s.getPropertyValue(n).replace(/[^0-9a-f]/gi,"");if(v.length<6){return -1;}'
+            . 'v=v.length===8&&/^ff/i.test(v)?v.slice(2):v.slice(0,6);var c=parseInt(v,16);return 0.299*(c>>16)+0.587*(c>>8&255)+0.114*(c&255);}'
+            . 'var b=l("--card-color"),f=l("--content-color");if(b<0){return;}'
+            . 'document.querySelectorAll(".' . $class . '").forEach(function(e){e.classList.add(b<(f<0?128:f)?"vd":"vl");});})();</script>';
+    }
+}

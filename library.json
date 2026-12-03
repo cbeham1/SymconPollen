@@ -1,0 +1,12 @@
+{
+    "id": "{9A8D9D1F-C00D-4914-B564-2ED467317CAD}",
+    "author": "Christian Castillo-Beham",
+    "name": "Pollen Forecast Austria",
+    "url": "https://github.com/cbeham1/SymconPollen",
+    "compatibility": {
+        "version": "7.0"
+    },
+    "version": "1.0",
+    "build": 1,
+    "date": 0
+}

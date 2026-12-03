@@ -1,0 +1,75 @@
+# Pollenflug Österreich
+
+Pollenbelastung je Allergen und Allergierisiko für heute und die nächsten drei Tage aus der offiziellen Datenschnittstelle
+des **Österreichischen Polleninformationsdienstes** ([www.polleninformation.at](https://www.polleninformation.at)).
+Neben Österreich liefert die Schnittstelle auch CH, DE, ES, FR, GB, IT, LV, LT, PL, SE, TR und UA.
+
+### Inhalt
+
+1. [Funktionen](#1-funktionen)
+2. [Voraussetzungen](#2-voraussetzungen)
+3. [Installation](#3-installation)
+4. [Konfiguration](#4-konfiguration)
+5. [Variablen](#5-variablen)
+6. [Kacheln](#6-kacheln)
+7. [PHP-Befehle](#7-php-befehle)
+8. [Datenquelle und Nutzungsbedingungen](#8-datenquelle-und-nutzungsbedingungen)
+
+### 1. Funktionen
+
+- Pollenbelastung (0 keine … 4 sehr hoch) aller für den Standort gemeldeten Allergene, heute und die nächsten drei Tage
+- Allergierisiko 0–10 je Tag und im Tagesverlauf (stündlich)
+- Tageshinweis als Text, z. B. `Allergierisiko mäßig (5/10). Gräser hoch, Birke gering.`
+- Die Instanz selbst ist eine Kachel (Kopfbild, Allergierisiko, Allergen-Übersicht für vier Tage, Tagesverlauf)
+- Optional kompakte Statuskachel (HTML-Box-Variable) und eine Variable je Allergen
+- Aktualisierung alle 4 Stunden (einstellbar) und kurz nach Mitternacht
+
+### 2. Voraussetzungen
+
+- Symcon 7.0 oder neuer
+- Persönlicher API-Key von polleninformation.at – für nicht kommerzielle Nutzung kostenlos, anfordern unter
+  [Datenschnittstelle → API-Key anfordern](https://www.polleninformation.at/datenschnittstelle)
+
+### 3. Installation
+
+Module Store: nach „Pollenflug Österreich“ suchen. Danach eine Instanz „Pollen Forecast Austria“ hinzufügen.
+
+### 4. Konfiguration
+
+| Eigenschaft | Beschreibung |
+| --- | --- |
+| API-Key | Persönlicher Schlüssel von polleninformation.at |
+| Land | Land der Vorhersage (Standard AT) |
+| Sprache der Allergen-Namen | Sprache der Allergen-Bezeichnungen der Schnittstelle |
+| Standort | Ort der Vorhersage; leer = Standort aus dem Location Control |
+| Aktualisierungsintervall | Stunden zwischen zwei Abrufen (1–24, Standard 4 – die Vorhersage ändert sich nicht öfter) |
+| Kopfbild | Optionales Bild-Medienobjekt als Kopf der Instanzkachel |
+| Design der Kacheln | Automatisch, dunkel oder hell |
+| Nur Allergene mit Belastung | Blendet Allergene ohne Belastung an allen vier Tagen in der Instanzkachel aus |
+| Kompakte Statuskachel | Legt die HTML-Box-Variable „Statuskachel“ an |
+| Eine Variable je Allergen | Legt je Allergen eine Integer-Variable an (Belastung heute 0–4) |
+
+### 5. Variablen
+
+| Ident | Typ | Beschreibung |
+| --- | --- | --- |
+| Hint | String | Tageshinweis |
+| RiskToday / RiskTomorrow | Integer | Allergierisiko 0–10 |
+| LastUpdate | Integer | Zeitpunkt des letzten erfolgreichen Abrufs |
+| StatusTile | String (~HTMLBox) | Kompakte Statuskachel (optional) |
+| Allergen`<id>` | Integer | Belastung heute 0–4 des Allergens (optional) |
+
+### 6. Kacheln
+
+- **Instanzkachel**: die Instanz selbst in die Kachel-Visualisierung aufnehmen.
+- **Statuskachel**: die Variable „Statuskachel“ verlinken – kleine Kachel mit Risiko-Ring, den drei stärksten Allergenen und morgen.
+
+### 7. PHP-Befehle
+
+`bool POLAT_Update(int $InstanceID);` – lädt die Vorhersage sofort.
+
+### 8. Datenquelle und Nutzungsbedingungen
+
+Daten: Österreichischer Polleninformationsdienst, www.polleninformation.at. Die Daten dürfen nur nicht kommerziell
+genutzt werden; bei öffentlicher Anzeige ist die Quelle zu nennen (die Kacheln tun das). Das Abrufintervall bitte bei
+einigen Stunden belassen (Fair Use).

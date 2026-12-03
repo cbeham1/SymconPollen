@@ -1,0 +1,162 @@
+{
+    "elements": [
+        {
+            "type": "ExpansionPanel",
+            "caption": "Data interface of polleninformation.at",
+            "expanded": true,
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "A personal API key is required. Request it free of charge for non-commercial use at www.polleninformation.at (data interface, request an API key)."
+                },
+                {
+                    "type": "PasswordTextBox",
+                    "name": "ApiKey",
+                    "caption": "API key"
+                },
+                {
+                    "type": "Select",
+                    "name": "Country",
+                    "caption": "Country",
+                    "options": [
+                        {
+                            "caption": "AT",
+                            "value": "AT"
+                        }
+                    ]
+                },
+                {
+                    "type": "Select",
+                    "name": "Language",
+                    "caption": "Language of the allergen names",
+                    "options": [
+                        {
+                            "caption": "German",
+                            "value": "de"
+                        },
+                        {
+                            "caption": "English",
+                            "value": "en"
+                        },
+                        {
+                            "caption": "French",
+                            "value": "fr"
+                        },
+                        {
+                            "caption": "Italian",
+                            "value": "it"
+                        },
+                        {
+                            "caption": "Hungarian",
+                            "value": "hu"
+                        },
+                        {
+                            "caption": "Slovak",
+                            "value": "sk"
+                        }
+                    ]
+                },
+                {
+                    "type": "SelectLocation",
+                    "name": "Location",
+                    "caption": "Location (empty = location of the location control)"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "UpdateInterval",
+                    "caption": "Update interval",
+                    "suffix": "h",
+                    "minimum": 1,
+                    "maximum": 24
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Tiles and variables",
+            "items": [
+                {
+                    "type": "SelectMedia",
+                    "name": "ImageMedia",
+                    "caption": "Header image of the instance tile (optional)"
+                },
+                {
+                    "type": "Select",
+                    "name": "TileTheme",
+                    "caption": "Design of the tiles",
+                    "options": [
+                        {
+                            "caption": "Automatic (design of the visualization)",
+                            "value": 0
+                        },
+                        {
+                            "caption": "Dark",
+                            "value": 1
+                        },
+                        {
+                            "caption": "Light",
+                            "value": 2
+                        }
+                    ]
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "OnlyLoaded",
+                    "caption": "Instance tile: show only allergens with pollen load"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "ShowStatusTile",
+                    "caption": "Compact status tile (HTML box variable)"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "AllergenVariables",
+                    "caption": "One variable per allergen (load today 0-4)"
+                }
+            ]
+        }
+    ],
+    "actions": [
+        {
+            "type": "Button",
+            "caption": "Update now",
+            "onClick": "POLAT_Update($id);"
+        },
+        {
+            "type": "Label",
+            "caption": "No data yet"
+        },
+        {
+            "type": "Label",
+            "caption": "Source: Austrian Pollen Information Service, www.polleninformation.at"
+        }
+    ],
+    "status": [
+        {
+            "code": 102,
+            "icon": "active",
+            "caption": "Active"
+        },
+        {
+            "code": 201,
+            "icon": "inactive",
+            "caption": "Please enter the API key of polleninformation.at"
+        },
+        {
+            "code": 202,
+            "icon": "error",
+            "caption": "No location set"
+        },
+        {
+            "code": 203,
+            "icon": "error",
+            "caption": "API key invalid or rejected"
+        },
+        {
+            "code": 204,
+            "icon": "error",
+            "caption": "Connection error, showing the last data"
+        }
+    ]
+}
