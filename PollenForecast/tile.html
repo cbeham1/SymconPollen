@@ -14,7 +14,8 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 
 /* own image behind the whole tile, fading out towards the bottom */
 .bgi{position:absolute;inset:0;z-index:0;background:center 35%/cover no-repeat;filter:saturate(.85)}
-.bgi:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--bg),.38) 0,rgba(var(--bg),.5) 26%,rgba(var(--bg),.82) 50%,rgba(var(--bg),.97) 72%,rgb(var(--bg)) 88%)}
+.bgi:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,27,31,.4) 0,rgba(24,27,31,.52) 24%,rgba(36,38,42,.86) 46%,rgba(43,45,49,.97) 64%,#2b2d31 80%)}
+.pt.vl .bgi:after{background:linear-gradient(180deg,rgba(240,243,246,.35) 0,rgba(240,243,246,.5) 24%,rgba(244,246,249,.86) 46%,rgba(246,248,250,.97) 64%,#f6f8fa 80%)}
 .hero,.body{position:relative;z-index:1}
 .hero.img{background:none}
 /* header: drawn motif when no image is selected */
@@ -29,9 +30,9 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .rmap{position:relative;display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#3a4048}
 .rmap .tl{position:absolute;left:0;top:0;width:768px;height:768px}
 .rmap .tl img{position:absolute;width:256px;height:256px;filter:saturate(.8) brightness(.95)}
-.rmap .pin{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:#fff;animation:pu 2.6s ease-in-out infinite}
+.rmap .pin{position:absolute;left:50%;top:50%;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:#fff;animation:pu 2.6s ease-in-out infinite}
 .rmap .pin svg.ic{width:100%;height:100%;color:var(--c);stroke-width:2.3;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 4px rgba(0,0,0,.6))}
-.rmap .pin b{font-size:2.6em;color:var(--c);text-shadow:0 0 3px #fff,0 0 3px #fff,0 3px 6px rgba(0,0,0,.6)}.rmap .pin small{display:none}
+.rmap .pin b{font-size:2em;color:var(--c);text-shadow:0 0 3px #fff,0 0 3px #fff,0 3px 6px rgba(0,0,0,.6)}.rmap .pin small{display:none}
 @keyframes pu{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}
 .rmap .at{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);font-size:8px;line-height:1;padding:2px 4px;border-radius:3px;background:rgba(255,255,255,.7);color:#333;white-space:nowrap}
 .ht{min-width:0;max-width:min(62%,46em);background:rgba(8,14,11,.42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:.75em 1.1em .85em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
