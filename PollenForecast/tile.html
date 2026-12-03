@@ -193,7 +193,7 @@ function render() {
   let h = (IMG ? '<div class="bgi" style="background-image:url(\'' + IMG + '\')"></div>' : '') + '<div class="hero' + (IMG ? ' img' : '') + '">' + (IMG ? '' : art())
     + '<div class="hc" style="--c:' + c + ';--p:' + ((risk || 0) * 10) + '%">'
     + ringHtml(quiet, risk)
-    + '<div class="hcol">' + (D.name ? '<div class="tn">' + esc(D.name) + '</div>' : '') + '<div class="ht">';
+    + '<div class="hcol"><div class="ht">';
   if (quiet) {
     h += '<div class="lv">' + esc(T('No pollen flight')) + '</div><div class="hn">' + esc(T('No pollen load in the next days')) + '</div>';
     if ((D.next || []).length) h += '<div class="nx"><em>' + esc(T('Next:')) + '</em>' + D.next.map(n => '<span style="--cc:var(--' + (n.cat || 'herb') + ')">' + icon(n.cat) + esc(n.title) + ' ' + esc(n.in ? T('in season') : T('from') + ' ' + n.month) + '</span>').join('') + '</div>';
