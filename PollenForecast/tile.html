@@ -42,7 +42,8 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .ht .hn{font-size:1.05em;opacity:.92;margin-top:.15em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nx{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;margin-top:.6em}
 .nx em{font-style:normal;font-size:.75em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-right:.2em}
-.nx span{display:flex;align-items:center;gap:.35em;font-size:.95em;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:1em;padding:.2em .75em .2em .5em}
+.nx span{display:flex;align-items:center;gap:.35em;font-size:.95em;font-weight:600;background:color-mix(in srgb,var(--cc) 30%,rgba(0,0,0,.25));border:1px solid var(--cc);border-radius:1em;padding:.2em .75em .2em .5em}
+.nx span svg.ic{color:var(--cc)}
 
 .body{flex:1;min-height:0;display:flex;flex-direction:column;gap:.6em;padding:.7em 1em 1.1em}
 .err{border:1px solid var(--l3);color:var(--l3);border-radius:8px;padding:.4em .7em;font-size:.9em}
@@ -94,7 +95,7 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .cal .bar{align-self:center;height:clamp(8px,62%,22px);margin:0 3px;border-radius:999px;background:var(--cc);opacity:.55;z-index:1}
 .cal .bar.nx1{opacity:1;box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 35%,transparent)}
 .cal .bar.in{opacity:1}
-.ct{--tree:#6fbf73;--conifer:#3fa7a0;--grass:#e3c84a;--herb:#e08a4a;--spore:#a78bdb}
+.pt,.ct{--tree:#6fbf73;--conifer:#3fa7a0;--grass:#e3c84a;--herb:#e08a4a;--spore:#a78bdb}
 
 /* course of the day */
 .hr{flex:0 0 auto}
@@ -195,7 +196,7 @@ function render() {
     + '<div class="hcol">' + (D.name ? '<div class="tn">' + esc(D.name) + '</div>' : '') + '<div class="ht">';
   if (quiet) {
     h += '<div class="lv">' + esc(T('No pollen flight')) + '</div><div class="hn">' + esc(T('No pollen load in the next days')) + '</div>';
-    if ((D.next || []).length) h += '<div class="nx"><em>' + esc(T('Next:')) + '</em>' + D.next.map(n => '<span>' + icon(n.cat) + esc(n.title) + ' ' + esc(n.in ? T('in season') : T('from') + ' ' + n.month) + '</span>').join('') + '</div>';
+    if ((D.next || []).length) h += '<div class="nx"><em>' + esc(T('Next:')) + '</em>' + D.next.map(n => '<span style="--cc:var(--' + (n.cat || 'herb') + ')">' + icon(n.cat) + esc(n.title) + ' ' + esc(n.in ? T('in season') : T('from') + ' ' + n.month) + '</span>').join('') + '</div>';
   } else {
     h += '<div class="lv">' + esc(T('Allergy risk')) + ' <span>' + esc(T(LV[rl])) + '</span></div>'
       + '<div class="hn">' + esc(D.hint || (days.length ? '' : T('No data yet'))) + '</div>';
