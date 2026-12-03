@@ -25,8 +25,8 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .hc{position:absolute;inset:0;z-index:1;display:flex;align-items:center;gap:clamp(22px,3cqw,48px);padding:.6em 1.2em .6em 1.1em;color:#fff}
 .hcol{display:flex;flex-direction:column;gap:.45em;min-width:0;max-width:100%}
 .hcol .tn{font-size:1.15em;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);padding-left:2px}
-.ring{position:relative;flex:none;height:92%;aspect-ratio:1;margin:0 .4em 0 .6em;border-radius:50%}
-.ring>.rmap,.ring>.ri{box-shadow:0 0 0 clamp(7px,1.2cqh,13px) var(--c),0 0 clamp(14px,2.4cqh,26px) clamp(9px,1.6cqh,18px) color-mix(in srgb,var(--c) 60%,transparent),0 0 clamp(30px,5cqh,56px) clamp(14px,2.6cqh,28px) color-mix(in srgb,var(--c) 26%,transparent)}
+.ring{position:relative;flex:none;height:87%;aspect-ratio:1;margin:0 .4em 0 .6em;border-radius:50%}
+.ring>.rmap,.ring>.ri{box-shadow:0 0 0 clamp(11px,1.9cqh,19px) var(--c),0 0 clamp(18px,3cqh,32px) clamp(13px,2.2cqh,24px) color-mix(in srgb,var(--c) 60%,transparent),0 0 clamp(34px,5.6cqh,62px) clamp(18px,3.2cqh,34px) color-mix(in srgb,var(--c) 26%,transparent)}
 .ri{width:100%;height:100%;border-radius:50%;background:rgba(10,20,15,.62);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .ri b{font-size:3em;color:var(--c)}.ri small{opacity:.8}.ri svg.ic{width:45%;height:45%;color:var(--c)}
 .rmap{position:relative;display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#3a4048}
@@ -36,6 +36,8 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .rmap .pin svg.ic{width:100%;height:100%;color:var(--c);stroke-width:2.3;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 .rmap .pin b{font-size:2em;color:var(--c);text-shadow:0 0 3px #fff,0 0 3px #fff,0 3px 6px rgba(0,0,0,.6)}.rmap .pin small{display:none}
 @keyframes pu{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}
+.rmap .pin.lf{transform:translate(-20.8%,-79.2%);transform-origin:20.8% 79.2%;animation-name:pl}
+@keyframes pl{0%,100%{transform:translate(-20.8%,-79.2%) scale(1)}50%{transform:translate(-20.8%,-79.2%) scale(1.12)}}
 .rmap .at{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);font-size:8px;line-height:1;padding:2px 4px;border-radius:3px;background:rgba(255,255,255,.7);color:#333;white-space:nowrap}
 .ht{width:max-content;min-width:0;max-width:100%;background:rgba(8,14,11,.42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:.75em 1.1em .85em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .ht .lv{font-size:2em;font-weight:700;line-height:1.1;display:flex;align-items:center;gap:.35em}.ht .lv span{color:var(--c)}
@@ -145,7 +147,7 @@ function art() {
 
 // OpenStreetMap section around the location inside the ring: 3×3 tiles, location in the middle
 const MAPZOOM = 10;
-function mapHtml(value) {
+function mapHtml(value, leaf) {
   const loc = D.location || {};
   if (!loc.latitude && !loc.longitude) return '';
   const n = Math.pow(2, MAPZOOM), lat = loc.latitude * Math.PI / 180;
@@ -157,7 +159,7 @@ function mapHtml(value) {
     if (y >= 0 && y < n) t += '<img alt="" src="https://tile.openstreetmap.org/' + MAPZOOM + '/' + x + '/' + y + '.png" style="left:' + dx * 256 + 'px;top:' + dy * 256 + 'px">';
   }
   const href = 'https://www.openstreetmap.org/?mlat=' + loc.latitude + '&mlon=' + loc.longitude + '#map=10/' + loc.latitude + '/' + loc.longitude;
-  return '<a class="rmap" href="' + href + '" target="_blank" rel="noopener" data-fx="' + ((xt - x0) * 256) + '" data-fy="' + ((yt - y0) * 256) + '"><div class="tl">' + t + '</div><i class="pin">' + value + '</i><span class="at">© OpenStreetMap</span></a>';
+  return '<a class="rmap" href="' + href + '" target="_blank" rel="noopener" data-fx="' + ((xt - x0) * 256) + '" data-fy="' + ((yt - y0) * 256) + '"><div class="tl">' + t + '</div><i class="pin' + (leaf ? ' lf' : '') + '">' + value + '</i><span class="at">© OpenStreetMap</span></a>';
 }
 // shifts the tiles so the location is in the middle of the circle
 function placeMap() {
@@ -171,7 +173,7 @@ window.addEventListener('resize', placeMap);
 
 function ringHtml(quiet, risk) {
   const value = quiet ? icon('calm') : '<b>' + (risk === null ? '–' : risk) + '</b><small>/10</small>';
-  const map = mapHtml(value);
+  const map = mapHtml(value, quiet);
   return '<div class="ring' + (quiet ? ' q' : '') + '">' + (map || '<div class="ri">' + value + '</div>') + '</div>';
 }
 
