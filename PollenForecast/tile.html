@@ -117,7 +117,7 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 
 /* layout 1: calm, plain card color, compact status line */
 /* --top: room for the caption that the tile visualization draws in the top left corner */
-.pt{--top:clamp(30px,2.9em,46px)}
+.pt{--top:clamp(44px,3.8em,60px)}
 .hq{position:relative;z-index:1;flex:none;display:flex;align-items:center;gap:1.1em;padding:var(--top) 1.1em .5em 1.3em}
 .hq .ring{height:auto;width:clamp(54px,11cqh,110px);margin:0 .4em 0 .2em}
 .hq .ring>.rmap,.hq .ring>.ri{box-shadow:0 0 0 clamp(4px,.9cqh,8px) var(--c)}
@@ -134,7 +134,8 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .hb .hbi{position:absolute;inset:-6px;background:center 40%/cover no-repeat;filter:saturate(.45) brightness(.55) blur(2px)}
 .hb:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--bg),.85) 0,rgba(var(--bg),.55) 40%,rgba(var(--bg),.25) 100%),linear-gradient(180deg,transparent 60%,rgba(var(--bg),.9) 100%)}
 .hbt{position:absolute;inset:0;z-index:1;display:flex;align-items:center;gap:clamp(18px,2.6cqw,40px);padding:var(--top) 1.3em .7em 1.6em;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.hbt .ring{height:calc(100% - .2em);width:auto;margin:0 .3em 0 .2em}
+.hbt{padding-top:calc(var(--top) + .3em)}
+.hbt .ring{height:calc(100% - 1.2em);width:auto;margin:0 .3em 0 .4em}
 .hbt .ring>.rmap,.hbt .ring>.ri{box-shadow:0 0 0 clamp(5px,1cqh,9px) var(--c),0 0 clamp(10px,2cqh,20px) clamp(4px,.8cqh,8px) color-mix(in srgb,var(--c) 45%,transparent)}
 .hbc{display:flex;flex-direction:column;gap:.3em;min-width:0}
 .hbt .nx{margin-top:.2em}
