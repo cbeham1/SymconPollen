@@ -45,6 +45,8 @@ Module Store: nach „Pollenflug“ suchen. Danach eine Instanz „Pollen Foreca
 | Aktualisierungsintervall | Stunden zwischen zwei Abrufen (1–24, Standard 4 – die Vorhersage ändert sich nicht öfter) |
 | Kopfbild | Optionales Bild-Medienobjekt als Kopf der Instanzkachel |
 | Design der Kacheln | Automatisch, dunkel oder hell |
+| Layout der Instanzkachel | Klassisch, Ruhig, Banner oder Jahresrad (siehe [Kacheln](#6-kacheln)) |
+| Meine Allergene | Häkchen bei den eigenen Allergenen: diese stehen oben und kräftig, „Als Nächstes“ nennt nur sie |
 | Nur Allergene mit Belastung | Blendet Allergene ohne Belastung an allen vier Tagen in der Instanzkachel aus |
 | Kompakte Statuskachel | Legt die HTML-Box-Variable „Statuskachel“ an |
 | Eine Variable je Allergen | Legt je Allergen eine Integer-Variable an (Belastung heute 0–4) |
@@ -63,6 +65,26 @@ Module Store: nach „Pollenflug“ suchen. Danach eine Instanz „Pollen Foreca
 
 - **Instanzkachel**: die Instanz selbst in die Kachel-Visualisierung aufnehmen.
 - **Statuskachel**: die Variable „Statuskachel“ verlinken – kleine Kachel mit Risiko-Ring, den drei stärksten Allergenen und morgen.
+
+<img src="../docs/statuskachel.jpg" alt="Statuskachel" width="300">
+
+Layouts der Instanzkachel (Eigenschaft „Layout der Instanzkachel“), hier in der Winteransicht ohne Pollenflug mit Pollenkalender:
+
+**Klassisch** – Kopfbild als Hintergrund, Kartenkreis, Tageskacheln, Pollenkalender mit Heute-Linie und Hauptblüte
+
+![Klassisch](../docs/kachel-klassisch.jpg)
+
+**Ruhig** – einfarbig, Statuszeile mit kleinem Kartenkreis
+
+![Ruhig](../docs/kachel-ruhig.jpg)
+
+**Banner** – Kopfbild als gedämpfter Streifen, Kalender nach Gruppen (Bäume, Gräser, Kräuter, Pilzsporen)
+
+![Banner](../docs/kachel-banner.jpg)
+
+**Jahresrad** – Blütezeiten als Ringe, Zeiger auf heute, Standortkarte in der Mitte
+
+![Jahresrad](../docs/kachel-jahresrad.jpg)
 
 ### 7. PHP-Befehle
 

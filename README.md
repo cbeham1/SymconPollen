@@ -45,6 +45,8 @@ Module Store: search for "Pollenflug" or "Pollen Forecast". Then add an instance
 | Update interval | Hours between two downloads (1–24, default 4 – the forecast does not change more often) |
 | Header image | Optional image media object shown as header of the instance tile |
 | Design of the tiles | Automatic, dark or light |
+| Layout of the instance tile | Classic, Calm, Banner or Year wheel (see [Tiles](#6-tiles)) |
+| My allergens | Tick your own allergens: they are listed first and highlighted, "Next" only names them |
 | Show only allergens with load | Hides allergens without load in all four days from the instance tile |
 | Compact status tile | Creates the HTML box variable "Status tile" |
 | One variable per allergen | Creates an integer variable (load today 0–4) for every allergen |
@@ -63,6 +65,26 @@ Module Store: search for "Pollenflug" or "Pollen Forecast". Then add an instance
 
 - **Instance tile**: add the instance itself to the tile visualization.
 - **Status tile**: link the variable "Status tile" – small tile with the allergy risk ring, the three main allergens and tomorrow.
+
+<img src="docs/statuskachel.jpg" alt="Status tile" width="300">
+
+Layouts of the instance tile (property "Layout of the instance tile"), shown in the winter view without pollen with the pollen calendar (German UI):
+
+**Classic** – header image as background, map circle, day tiles, pollen calendar with today line and main flowering
+
+![Classic](docs/kachel-klassisch.jpg)
+
+**Calm** – plain card, status line with a small map circle
+
+![Calm](docs/kachel-ruhig.jpg)
+
+**Banner** – header image as a muted strip, calendar grouped by trees, grasses, herbs and fungal spores
+
+![Banner](docs/kachel-banner.jpg)
+
+**Year wheel** – flowering seasons as rings, pointer at today, location map in the centre
+
+![Year wheel](docs/kachel-jahresrad.jpg)
 
 ### 7. PHP commands
 
