@@ -145,14 +145,14 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .pt:not(.qt) .l3{flex:0 0 46%}
 .pt.qt .l3+.body{flex:none}
 .w3{height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
-.wbox{position:relative;height:100%;max-height:100%;aspect-ratio:1;max-width:58cqw}
+.wbox{position:relative;height:100%;max-height:100%;aspect-ratio:1;max-width:46cqw}
 .wh{width:100%;height:100%;display:block}
 .wc{position:absolute;left:50%;top:50%;width:31%;aspect-ratio:1;transform:translate(-50%,-50%)}
 .wc .ring{width:100%;height:100%;margin:0}
 .wc .ring>.rmap,.wc .ring>.ri{box-shadow:0 0 0 clamp(6px,1.3cqh,12px) var(--c),0 0 clamp(12px,2.4cqh,24px) clamp(5px,1cqh,10px) color-mix(in srgb,var(--c) 50%,transparent)}
 .wc .rmap .pin{width:24%}.wc .rmap .at{font-size:6px;padding:1px 3px}
 .wh .wl{stroke:var(--line);stroke-width:1}
-.wh .wm{font-size:9px;fill:var(--sub);text-anchor:middle}.wh .wm.now{fill:var(--l1);font-weight:700}
+.wh .wm{font-size:7.5px;fill:var(--sub);text-anchor:middle}.wh .wm.now{fill:var(--l1);font-weight:700}
 .wh .wr{fill:none;stroke:var(--seg);opacity:.45}
 .wh .wa{fill:none;opacity:.5;stroke-linecap:round}.wh .wp{fill:none;stroke-linecap:round}
 .wh .wn{font-size:8.5px;fill:var(--fg);text-anchor:end;font-weight:600;paint-order:stroke;stroke:rgb(var(--bg));stroke-width:3px;stroke-linejoin:round}
@@ -161,8 +161,10 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .wh .wt{stroke:var(--fg);stroke-width:2;stroke-linecap:round}
 .wh .wv{font-size:20px;font-weight:800;fill:#fff;text-anchor:middle}
 .wh .wi{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.r3{display:flex;flex-direction:column;gap:.7em;min-width:0}
-.days.d2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.r3{display:flex;flex-direction:column;gap:1.4em;min-width:0;font-size:1.3em;padding-right:.4em}
+.r3 .hx .lv{font-size:1.9em}.r3 .hx .hn{font-size:1em}
+.days.d2{grid-template-columns:repeat(2,minmax(0,1fr));gap:.9em}
+.days.d2>div{padding:.7em 1em 1em}.days.d2 .dr{display:block}
 @container (max-aspect-ratio:1/1){.l3{grid-template-columns:1fr;justify-items:center}.wh{max-width:80cqw;max-height:48cqh}}
 
 /* course of the day */
@@ -264,16 +266,19 @@ function wheelHtml(quiet, risk, c) {
     s += '<line x1="' + lx.toFixed(1) + '" y1="' + ly.toFixed(1) + '" x2="' + lx2.toFixed(1) + '" y2="' + ly2.toFixed(1) + '" class="wl"/>';
     s += '<text x="' + x.toFixed(1) + '" y="' + (y + 3.5).toFixed(1) + '" class="wm' + (m === D.month ? ' now' : '') + '">' + esc(month(m)) + '</text>';
   }
+  // needle first, so the allergen names are drawn on top of it
+  const ta = ang(D.month) + ((D.day || 1) - 0.5) / (D.mdays || 30) / 12 * 2 * Math.PI, [nx, ny] = P(102, ta), [sx, sy] = P(40, ta);
+  s += '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" class="wt"/>';
+  let names = '';
   list.forEach((a, i) => {
     const r = 94 - i * step, cc = 'var(--' + (a.cat || 'herb') + ')';
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" class="wr" style="stroke-width:' + w + '"/>';
     s += '<path d="' + arc(r, a.from, a.to) + '" style="stroke:' + cc + ';stroke-width:' + w + '" class="wa"><title>' + esc(short(a.title) + ' ' + season(a)) + '</title></path>';
     if (a.peakFrom > 0) s += '<path d="' + arc(r, a.peakFrom, a.peakTo) + '" style="stroke:' + cc + ';stroke-width:' + (w + 3) + '" class="wp"/>';
     const [tx, ty] = P(r, -0.06);
-    s += '<text x="' + (tx - 3).toFixed(1) + '" y="' + (ty + 3).toFixed(1) + '" class="wn">' + esc(short(a.title)) + '</text>';
+    names += '<text x="' + (tx - 3).toFixed(1) + '" y="' + (ty + 2.2).toFixed(1) + '" class="wn" style="font-size:' + Math.min(7.5, step * 0.8).toFixed(1) + 'px">' + esc(short(a.title)) + '</text>';
   });
-  const ta = ang(D.month) + ((D.day || 1) - 0.5) / (D.mdays || 30) / 12 * 2 * Math.PI, [nx, ny] = P(102, ta), [sx, sy] = P(40, ta);
-  s += '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" class="wt"/>';
+  s += names;
   // centre: map circle with location (same as the other layouts), placed over the wheel
   return '<div class="wbox">' + s + '</svg><div class="wc">' + ringHtml(quiet, risk) + '</div></div>';
 }
