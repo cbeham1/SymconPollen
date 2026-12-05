@@ -100,6 +100,29 @@
                     ]
                 },
                 {
+                    "type": "Select",
+                    "name": "TileLayout",
+                    "caption": "Layout of the instance tile",
+                    "options": [
+                        {
+                            "caption": "Classic (photo behind the tile)",
+                            "value": 0
+                        },
+                        {
+                            "caption": "Calm (plain, own allergens)",
+                            "value": 1
+                        },
+                        {
+                            "caption": "Banner (photo as strip)",
+                            "value": 2
+                        },
+                        {
+                            "caption": "Year wheel",
+                            "value": 3
+                        }
+                    ]
+                },
+                {
                     "type": "CheckBox",
                     "name": "OnlyLoaded",
                     "caption": "Instance tile: show only allergens with pollen load"

@@ -115,6 +115,45 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .cal .bar.in{opacity:.7}
 .pt,.ct{--tree:#6fbf73;--conifer:#3fa7a0;--grass:#e3c84a;--herb:#e08a4a;--spore:#a78bdb}
 
+/* layout 1: calm, plain card color, compact status line */
+.hq{position:relative;z-index:1;flex:none;display:flex;align-items:center;gap:1.1em;padding:.9em 1.1em .5em 1.3em}
+.hq .ring{height:auto;width:clamp(54px,11cqh,110px);margin:0 .4em 0 .2em}
+.hq .ring>.rmap,.hq .ring>.ri{box-shadow:0 0 0 clamp(4px,.9cqh,8px) var(--c)}
+.hq .nx{margin:0 0 0 auto;justify-content:flex-end;max-width:55%}
+.ht.hx{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;text-shadow:none;width:auto;min-width:0}
+.hx .lv{font-size:1.75em}
+.hq .nx span,.r3 .nx span{background:color-mix(in srgb,var(--cc) 18%,transparent)}
+.cal.few .cn{font-size:1.25em}
+.more{align-self:flex-start;font-size:.85em;color:var(--sub);cursor:pointer;padding:.2em .5em;border-radius:6px;border:1px solid var(--line)}
+.more:hover{color:var(--fg)}
+/* layout 2: photo only as banner */
+.hb{position:relative;z-index:1;flex:none;height:clamp(84px,20cqh,190px);background:center 40%/cover no-repeat;border-radius:0 0 12px 12px;overflow:hidden;color:#fff}
+.hb.art{background:linear-gradient(135deg,#1f5f3f 0%,#2f7d4f 45%,#8fae3c 100%)}
+.hb:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62) 0,rgba(0,0,0,.35) 45%,rgba(0,0,0,.1) 100%)}
+.hbt{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:.3em;padding:0 1.3em;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.hbt .nx{margin-top:.2em}
+.cal .cg{grid-column:1/-1;align-self:end;display:flex;align-items:center;gap:.45em;z-index:2;font-size:.8em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);border-bottom:1px solid var(--line);padding:.35em .2em .15em}
+.cal .cg svg{color:var(--cc)}
+/* layout 3: year wheel */
+.l3{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:center;gap:1.4em;padding:1em 1.3em .4em}
+.pt:not(.qt) .l3{flex:0 0 46%}
+.pt.qt .l3+.body{flex:none}
+.w3{height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+.wh{height:100%;max-height:100%;width:auto;aspect-ratio:1;max-width:58cqw;display:block}
+.wh .wl{stroke:var(--line);stroke-width:1}
+.wh .wm{font-size:9px;fill:var(--sub);text-anchor:middle}.wh .wm.now{fill:var(--l1);font-weight:700}
+.wh .wr{fill:none;stroke:var(--seg);opacity:.45}
+.wh .wa{fill:none;opacity:.5;stroke-linecap:round}.wh .wp{fill:none;stroke-linecap:round}
+.wh .wn{font-size:8.5px;fill:var(--fg);text-anchor:end;font-weight:600;paint-order:stroke;stroke:rgb(var(--bg));stroke-width:3px;stroke-linejoin:round}
+.cal.few{flex:0 1 auto}
+.pt[data-layout="2"] .cal{grid-auto-rows:minmax(1.05em,1fr)}
+.wh .wt{stroke:var(--fg);stroke-width:2;stroke-linecap:round}
+.wh .wv{font-size:20px;font-weight:800;fill:#fff;text-anchor:middle}
+.wh .wi{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.r3{display:flex;flex-direction:column;gap:.7em;min-width:0}
+.days.d2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (max-aspect-ratio:1/1){.l3{grid-template-columns:1fr;justify-items:center}.wh{max-width:80cqw;max-height:48cqh}}
+
 /* course of the day */
 .hr{flex:0 0 auto}
 .hr .tt{font-size:.8em;color:var(--sub);margin-bottom:.3em}
@@ -193,9 +232,46 @@ function ringHtml(quiet, risk) {
   return '<div class="ring' + (quiet ? ' q' : '') + '">' + (map || '<div class="ri">' + value + '</div>') + '</div>';
 }
 
+let SHOWALL = false;
+
+// year wheel: typical season of up to 6 allergens (own ones, otherwise the next ones) as rings, needle = today
+function wheelHtml(quiet, risk, c) {
+  const inS = a => a.from <= a.to ? (D.month >= a.from && D.month <= a.to) : (D.month >= a.from || D.month <= a.to);
+  let list = (D.allergens || []).filter(a => a.from > 0 && (!D.hasMine || a.mine));
+  list.sort((a, b) => (inS(b) ? 1 : 0) - (inS(a) ? 1 : 0) || ((a.from - D.month + 12) % 12) - ((b.from - D.month + 12) % 12));
+  list = list.slice(0, 6);
+  const cx = 120, cy = 120, P = (r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+  const ang = m => (m - 1) / 12 * 2 * Math.PI;
+  const arc = (r, f, t) => {
+    const a0 = ang(f) + 0.04, a1 = ang(t + 1) - 0.04 + (t < f ? 2 * Math.PI : 0), [x0, y0] = P(r, a0), [x1, y1] = P(r, a1);
+    return 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + 'A' + r + ' ' + r + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1);
+  };
+  const step = Math.min(15, 66 / Math.max(1, list.length)), w = Math.max(5, step * 0.55);
+  let s = '<svg class="wh" viewBox="0 0 240 240">';
+  for (let m = 1; m <= 12; m++) {
+    const [x, y] = P(112, ang(m) + Math.PI / 12), [lx, ly] = P(100, ang(m)), [lx2, ly2] = P(36, ang(m));
+    s += '<line x1="' + lx.toFixed(1) + '" y1="' + ly.toFixed(1) + '" x2="' + lx2.toFixed(1) + '" y2="' + ly2.toFixed(1) + '" class="wl"/>';
+    s += '<text x="' + x.toFixed(1) + '" y="' + (y + 3.5).toFixed(1) + '" class="wm' + (m === D.month ? ' now' : '') + '">' + esc(month(m)) + '</text>';
+  }
+  list.forEach((a, i) => {
+    const r = 94 - i * step, cc = 'var(--' + (a.cat || 'herb') + ')';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" class="wr" style="stroke-width:' + w + '"/>';
+    s += '<path d="' + arc(r, a.from, a.to) + '" style="stroke:' + cc + ';stroke-width:' + w + '" class="wa"><title>' + esc(short(a.title) + ' ' + season(a)) + '</title></path>';
+    if (a.peakFrom > 0) s += '<path d="' + arc(r, a.peakFrom, a.peakTo) + '" style="stroke:' + cc + ';stroke-width:' + (w + 3) + '" class="wp"/>';
+    const [tx, ty] = P(r, -0.06);
+    s += '<text x="' + (tx - 3).toFixed(1) + '" y="' + (ty + 3).toFixed(1) + '" class="wn">' + esc(short(a.title)) + '</text>';
+  });
+  const ta = ang(D.month) + ((D.day || 1) - 0.5) / (D.mdays || 30) / 12 * 2 * Math.PI, [nx, ny] = P(102, ta);
+  s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" class="wt"/>';
+  s += '<circle cx="' + cx + '" cy="' + cy + '" r="22" style="fill:' + c + '"/>';
+  s += quiet ? '<g transform="translate(108 108)" class="wi">' + ((D.icons && D.icons.calm) || '') + '</g>' : '<text x="' + cx + '" y="' + (cy + 6) + '" class="wv">' + (risk ?? '–') + '</text>';
+  return s + '</svg>';
+}
+
 function render() {
   if (!D) return;
   const pt = document.getElementById('pt');
+  pt.classList.toggle('qt', !!D.quiet);
   pt.classList.remove('vd', 'vl');
   if (D.theme === 2) pt.classList.add('vl');
   else if (D.theme === 1) pt.classList.add('vd');
@@ -207,49 +283,83 @@ function render() {
   const quiet = !!D.quiet;
   const c = quiet ? 'var(--calm)' : col(rl);
 
-  // header
-  let h = (IMG ? '<div class="bgi" style="background-image:url(\'' + IMG + '\')"></div>' : '') + '<div class="hero' + (IMG ? ' img' : '') + '">' + (IMG ? '' : art())
-    + '<div class="hc" style="--c:' + c + ';--p:' + ((risk || 0) * 10) + '%">'
-    + ringHtml(quiet, risk)
-    + '<div class="hcol"><div class="ht">';
+  // layout: 0 classic (photo behind the tile), 1 calm (plain), 2 banner (photo strip), 3 year wheel
+  const L = [0, 1, 2, 3].includes(D.layout) ? D.layout : 0;
+  pt.dataset.layout = L;
+  let head;
   if (quiet) {
-    h += '<div class="lv">' + esc(T('No pollen flight')) + '</div><div class="hn">' + esc(T('No pollen load in the next days')) + '</div>';
-    if ((D.next || []).length) h += '<div class="nx"><em>' + esc(T('Next:')) + '</em>' + D.next.map(n => '<span style="--cc:var(--' + (n.cat || 'herb') + ')">' + icon(n.cat) + esc(n.title) + ' ' + esc(n.when || (n.in ? T('in season') : T('from') + ' ' + n.month)) + '</span>').join('') + '</div>';
+    head = '<div class="lv">' + esc(T('No pollen flight')) + '</div><div class="hn">' + esc(T('No pollen load in the next days')) + '</div>';
   } else {
-    h += '<div class="lv">' + esc(T('Allergy risk')) + ' <span>' + esc(T(LV[rl])) + '</span></div>'
+    head = '<div class="lv">' + esc(T('Allergy risk')) + ' <span>' + esc(T(LV[rl])) + '</span></div>'
       + '<div class="hn">' + esc(D.hint || (days.length ? '' : T('No data yet'))) + '</div>';
   }
-  h += '</div></div></div></div><div class="body">';
+  const chips = quiet && (D.next || []).length ? '<div class="nx"><em>' + esc(T('Next:')) + '</em>' + D.next.map(n => '<span style="--cc:var(--' + (n.cat || 'herb') + ')">' + icon(n.cat) + esc(n.title) + ' ' + esc(n.when || (n.in ? T('in season') : T('from') + ' ' + n.month)) + '</span>').join('') + '</div>' : '';
+  const dayCards = n => '<div class="days" style="--n:' + n + '">' + D.labels.map((l, i) => {
+    const r = days[i].risk, c = r > 0 ? col(riskLevel(r)) : 'var(--calm)';
+    return '<div style="--c:' + c + '"><span class="dd"><b class="dt">' + esc(l.date) + '</b><span class="dn">' + esc(l.long || l.name) + '</span>'
+      + '<span class="dr">' + esc(T('Allergy risk')) + ' ' + (r ?? '–') + '/10</span></span><span class="dk">' + (r ?? '–') + '</span>'
+      + '<span class="db"><i style="width:' + Math.max(2, (r || 0) * 10) + '%"></i></span></div>';
+  }).join('') + '</div>';
+
+  // header
+  let h = '';
+  if (L === 0) {
+    h = (IMG ? '<div class="bgi" style="background-image:url(\'' + IMG + '\')"></div>' : '') + '<div class="hero' + (IMG ? ' img' : '') + '">' + (IMG ? '' : art())
+      + '<div class="hc" style="--c:' + c + ';--p:' + ((risk || 0) * 10) + '%">' + ringHtml(quiet, risk)
+      + '<div class="hcol"><div class="ht">' + head + chips + '</div></div></div></div><div class="body">';
+  } else if (L === 1) {
+    h = '<div class="hq" style="--c:' + c + '">' + ringHtml(quiet, risk) + '<div class="ht hx">' + head + '</div>' + chips + '</div><div class="body">';
+  } else if (L === 2) {
+    h = '<div class="hb' + (IMG ? '' : ' art') + '"' + (IMG ? ' style="background-image:url(\'' + IMG + '\')"' : '') + '>' + (IMG ? '' : art())
+      + '<div class="hbt" style="--c:' + c + '"><div class="ht hx">' + head + '</div>' + chips + '</div></div><div class="body">';
+  } else {
+    h = '<div class="body l3"><div class="w3" style="--c:' + c + '">' + wheelHtml(quiet, risk, c) + '</div><div class="r3"><div class="ht hx">' + head + '</div>'
+      + (quiet && days.length ? dayCards(days.length).replace('class="days"', 'class="days d2"') : '') + chips + '</div></div><div class="body">';
+  }
   if (D.error) h += '<div class="err">' + esc(D.error) + '</div>';
 
   if (!days.length) {
     if (!D.error) h += '<div class="empty">' + esc(T('No data yet')) + '</div>';
   } else if (quiet) {
-    h += '<div class="days" style="--n:' + days.length + '">' + D.labels.map((l, i) => {
-      const r = days[i].risk, c = r > 0 ? col(riskLevel(r)) : 'var(--calm)';
-      return '<div style="--c:' + c + '"><span class="dd"><b class="dt">' + esc(l.date) + '</b><span class="dn">' + esc(l.long || l.name) + '</span>'
-        + '<span class="dr">' + esc(T('Allergy risk')) + ' ' + (r ?? '–') + '/10</span></span><span class="dk">' + (r ?? '–') + '</span>'
-        + '<span class="db"><i style="width:' + Math.max(2, (r || 0) * 10) + '%"></i></span></div>';
-    }).join('') + '</div>';
+    if (L !== 3) h += dayCards(days.length);
     const nextIds = (D.next || []).filter(n => !n.in).map(n => n.title);
     const mineFirst = (a, b) => D.hasMine ? (b.mine ? 1 : 0) - (a.mine ? 1 : 0) : 0;
-    const list = (D.allergens || []).filter(a => a.from > 0).sort((a, b) => mineFirst(a, b) || ((a.from - D.month + 12) % 12) - ((b.from - D.month + 12) % 12) || short(a.title).localeCompare(short(b.title)));
+    const all = (D.allergens || []).filter(a => a.from > 0).sort((a, b) => mineFirst(a, b) || ((a.from - D.month + 12) % 12) - ((b.from - D.month + 12) % 12) || short(a.title).localeCompare(short(b.title)));
     const inSeason = a => a.from <= a.to ? (D.month >= a.from && D.month <= a.to) : (D.month >= a.from || D.month <= a.to);
-    const rows = list.length + 2;
-    h += '<div class="sh"><span>' + esc(T('Pollen calendar (typical season, Central Europe)')) + '</span><span class="lg"><span><i></i><i class="p"></i>' + esc(T('Main flowering')) + '</span><span><i class="t"></i>' + esc(T('Today')) + '</span></span></div>'
-      + '<div class="cal ct" style="grid-template-rows:auto repeat(' + Math.max(1, list.length) + ',minmax(1.35em,1fr))">';
-    for (let m = 1; m <= 12; m++) h += '<div class="co' + (m === D.month ? ' now' : (m % 2 ? ' alt' : '')) + '" style="grid-row:1/' + rows + ';grid-column:' + (m + 1) + '"></div><div class="mh' + (m === D.month ? ' now' : '') + '" style="grid-column:' + (m + 1) + '">' + esc(month(m)) + '</div>';
-    list.forEach((a, i) => {
-      const row = i + 2, cc = 'var(--' + (a.cat || 'herb') + ')', nx = nextIds.includes(short(a.title)) ? ' nx1' : '';
-      const own = D.hasMine ? (a.mine ? ' mine' : ' dim') : '', cls = nx + (inSeason(a) ? ' in' : '') + own;
-      h += '<div class="rw' + (i % 2 ? '' : ' z') + (D.hasMine && a.mine ? ' mine' : '') + '" style="grid-row:' + row + '"></div>';
-      h += '<div class="cn' + nx + own + '" title="' + esc(a.title) + '" style="grid-row:' + row + ';grid-column:1;--cc:' + cc + '">' + icon(a.cat) + '<span>' + esc(short(a.title)) + '</span></div>';
-      const spans = (f, t) => f <= t ? [[f, t]] : [[f, 12], [1, t]];
-      spans(a.from, a.to).forEach(([f, t]) => { h += '<div class="bar' + cls + '" title="' + esc(season(a)) + '" style="grid-row:' + row + ';grid-column:' + (f + 1) + '/' + (t + 2) + ';--cc:' + cc + '"></div>'; });
-      if (a.peakFrom > 0) spans(a.peakFrom, a.peakTo).forEach(([f, t]) => { h += '<div class="pk' + own + '" title="' + esc(T('Main flowering') + ' ' + month(a.peakFrom) + (a.peakTo !== a.peakFrom ? '–' + month(a.peakTo) : '')) + '" style="grid-row:' + row + ';grid-column:' + (f + 1) + '/' + (t + 2) + ';--cc:' + cc + '"></div>'; });
-    });
-    if (D.day && D.mdays) h += '<div class="td" style="grid-row:1/' + rows + ';grid-column:' + (D.month + 1) + '"><i style="left:' + ((D.day - 0.5) / D.mdays * 100).toFixed(1) + '%"></i></div>';
-    h += '</div>';
+    // calm: only own allergens, the others on request; banner: grouped by category
+    let list = all, hidden = 0;
+    if (L === 1 && D.hasMine && !SHOWALL) { list = all.filter(a => a.mine); hidden = all.length - list.length; }
+    let items = list.map(a => ({a}));
+    if (L === 2) {
+      items = [];
+      GROUPS.forEach(([cat, name]) => {
+        const g = list.filter(a => (a.cat || 'herb') === cat || (cat === 'tree' && a.cat === 'conifer'));
+        if (cat === 'conifer' || !g.length) return;
+        items.push({g: cat === 'tree' ? T('Trees') : T(name), cat});
+        g.forEach(a => items.push({a}));
+      });
+    }
+    if (L !== 3) {
+      const rows = items.length + 2;
+      h += '<div class="sh"><span>' + esc(L === 1 && D.hasMine && !SHOWALL ? T('My allergens') + ' · ' + T('typical flowering') : T('Pollen calendar (typical season, Central Europe)')) + '</span><span class="lg"><span><i></i><i class="p"></i>' + esc(T('Main flowering')) + '</span><span><i class="t"></i>' + esc(T('Today')) + '</span></span></div>'
+        + '<div class="cal ct' + (L === 1 && list.length < 8 ? ' few' : '') + '" style="grid-template-rows:auto repeat(' + Math.max(1, items.length) + ',minmax(' + (L === 2 ? '1.05em' : '1.35em') + ',' + (L === 1 && list.length < 8 ? '2.6em' : '1fr') + '))">';
+      for (let m = 1; m <= 12; m++) h += '<div class="co' + (m === D.month ? ' now' : (m % 2 ? ' alt' : '')) + '" style="grid-row:1/' + rows + ';grid-column:' + (m + 1) + '"></div><div class="mh' + (m === D.month ? ' now' : '') + '" style="grid-column:' + (m + 1) + '">' + esc(month(m)) + '</div>';
+      let z = 0;
+      items.forEach((it, i) => {
+        const row = i + 2;
+        if (it.g) { z = 0; h += '<div class="cg" style="grid-row:' + row + ';--cc:var(--' + it.cat + ')">' + icon(it.cat) + esc(it.g) + '</div>'; return; }
+        const a = it.a, cc = 'var(--' + (a.cat || 'herb') + ')', nx = nextIds.includes(short(a.title)) ? ' nx1' : '';
+        const own = D.hasMine ? (a.mine ? ' mine' : ' dim') : '', cls = nx + (inSeason(a) ? ' in' : '') + own;
+        h += '<div class="rw' + (z++ % 2 ? '' : ' z') + (D.hasMine && a.mine ? ' mine' : '') + '" style="grid-row:' + row + '"></div>';
+        h += '<div class="cn' + nx + own + '" title="' + esc(a.title) + '" style="grid-row:' + row + ';grid-column:1;--cc:' + cc + '">' + icon(a.cat) + '<span>' + esc(short(a.title)) + '</span></div>';
+        const spans = (f, t) => f <= t ? [[f, t]] : [[f, 12], [1, t]];
+        spans(a.from, a.to).forEach(([f, t]) => { h += '<div class="bar' + cls + '" title="' + esc(season(a)) + '" style="grid-row:' + row + ';grid-column:' + (f + 1) + '/' + (t + 2) + ';--cc:' + cc + '"></div>'; });
+        if (a.peakFrom > 0) spans(a.peakFrom, a.peakTo).forEach(([f, t]) => { h += '<div class="pk' + own + '" title="' + esc(T('Main flowering') + ' ' + month(a.peakFrom) + (a.peakTo !== a.peakFrom ? '–' + month(a.peakTo) : '')) + '" style="grid-row:' + row + ';grid-column:' + (f + 1) + '/' + (t + 2) + ';--cc:' + cc + '"></div>'; });
+      });
+      if (D.day && D.mdays) h += '<div class="td" style="grid-row:1/' + rows + ';grid-column:' + (D.month + 1) + '"><i style="left:' + ((D.day - 0.5) / D.mdays * 100).toFixed(1) + '%"></i></div>';
+      h += '</div>';
+      if (L === 1 && D.hasMine && (hidden > 0 || SHOWALL)) h += '<div class="more" onclick="SHOWALL=!SHOWALL;render()">' + esc(SHOWALL ? T('Show only my allergens') : '+ ' + hidden + ' ' + T('more allergens')) + '</div>';
+    }
   } else {
     let al = (D.allergens || []).slice();
     if (D.onlyLoaded) al = al.filter(a => a.levels.some(l => l > 0));

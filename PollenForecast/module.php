@@ -63,6 +63,7 @@ class PollenForecast extends IPSModule
         $this->RegisterPropertyInteger('UpdateInterval', 4);
         $this->RegisterPropertyInteger('ImageMedia', 0);
         $this->RegisterPropertyInteger('TileTheme', 0);
+        $this->RegisterPropertyInteger('TileLayout', 0);
         $this->RegisterPropertyBoolean('OnlyLoaded', false);
         $this->RegisterPropertyString('MyAllergens', '[]');
         $this->RegisterPropertyBoolean('ShowStatusTile', true);
@@ -193,7 +194,7 @@ class PollenForecast extends IPSModule
             CURLOPT_TIMEOUT        => 20,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_HTTPHEADER     => ['Accept: application/json'],
-            CURLOPT_USERAGENT      => 'Symcon PollenForecast/1.19'
+            CURLOPT_USERAGENT      => 'Symcon PollenForecast/1.20'
         ]);
         $response = curl_exec($curl);
         $error = curl_error($curl);
@@ -579,7 +580,7 @@ class PollenForecast extends IPSModule
         foreach (['Allergy risk', 'Today', 'Tomorrow', 'Allergy risk in the course of the day', 'No data yet', 'No pollen load',
             'Source: Austrian Pollen Information Service, www.polleninformation.at', 'as of', 'none', 'low', 'moderate', 'high', 'very high',
             'No pollen flight', 'No pollen load in the next days', 'Monitored allergens', 'Trees', 'Conifers', 'Grasses', 'Herbs', 'Fungal spores',
-            'in season', 'from', 'Pollen calendar (typical season, Central Europe)', 'Next:', 'Main flowering', 'Today', 'My allergens'] as $text) {
+            'in season', 'from', 'Pollen calendar (typical season, Central Europe)', 'Next:', 'Main flowering', 'Today', 'My allergens', 'typical flowering', 'Show only my allergens', 'more allergens'] as $text) {
             $translate[$text] = $this->Translate($text);
         }
         $status = $this->GetStatus();
@@ -591,6 +592,7 @@ class PollenForecast extends IPSModule
         unset($entry);
         return [
             'theme'     => $theme,
+            'layout'    => $this->ReadPropertyInteger('TileLayout'),
             'onlyLoaded'=> $this->ReadPropertyBoolean('OnlyLoaded'),
             'quiet'     => $forecast['days'] !== [] && $this->IsQuiet($forecast),
             'next'      => $next,
@@ -677,7 +679,7 @@ class PollenForecast extends IPSModule
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_TIMEOUT        => 15,
                 CURLOPT_CONNECTTIMEOUT => 8,
-                CURLOPT_USERAGENT      => 'SymconPollenForecast/1.19 (+https://github.com/cbeham1/SymconPollen)'
+                CURLOPT_USERAGENT      => 'SymconPollenForecast/1.20 (+https://github.com/cbeham1/SymconPollen)'
             ]);
             $png = curl_exec($curl);
             $http = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
