@@ -165,7 +165,9 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .r3 .hx .lv{font-size:1.9em}.r3 .hx .hn{font-size:1em}
 .days.d2{grid-template-columns:repeat(2,minmax(0,1fr));gap:.9em}
 .days.d2>div{padding:.7em 1em 1em}.days.d2 .dr{display:block}
-@container (max-aspect-ratio:1/1){.l3{grid-template-columns:1fr;justify-items:center}.wh{max-width:80cqw;max-height:48cqh}}
+@container (max-width:1100px){.r3{font-size:1.1em;gap:1em}}
+@container (max-width:800px){.r3{font-size:1em;gap:.8em}.days.d2>div{padding:.5em .7em .8em}.days.d2 .dr{display:none}}
+@container (max-aspect-ratio:4/5){.l3{grid-template-columns:1fr;justify-items:center;align-content:start}.wbox{height:min(48cqh,86cqw);max-width:none}.r3{width:100%}}
 
 /* course of the day */
 .hr{flex:0 0 auto}
