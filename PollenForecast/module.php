@@ -64,7 +64,7 @@ class PollenForecast extends IPSModule
         $this->RegisterPropertyInteger('ImageMedia', 0);
         $this->RegisterPropertyInteger('TileTheme', 0);
         $this->RegisterPropertyBoolean('OnlyLoaded', false);
-        $this->RegisterPropertyString('MyAllergens', '');
+        $this->RegisterPropertyString('MyAllergens', '[]');
         $this->RegisterPropertyBoolean('ShowStatusTile', true);
         $this->RegisterPropertyBoolean('AllergenVariables', true);
 
@@ -144,10 +144,11 @@ class PollenForecast extends IPSModule
                     if (($item['name'] ?? '') === 'Country') {
                         $item['options'] = $options;
                     }
+                    if (($item['name'] ?? '') === 'MyAllergens') {
+                        $item['values'] = $this->AllergenListValues();
+                    }
                     if (($item['name'] ?? '') === 'MyAllergensHint') {
-                        $names = array_unique(array_map(fn ($a) => $this->ShortTitle($a['title']), $this->Forecast()['allergens']));
-                        $item['caption'] = $names === [] ? $this->Translate('Available names appear after the first update.')
-                            : sprintf($this->Translate('Available: %s'), implode(', ', $names));
+                        $item['visible'] = $this->Forecast()['allergens'] === [];
                     }
                 }
                 unset($item);
@@ -192,7 +193,7 @@ class PollenForecast extends IPSModule
             CURLOPT_TIMEOUT        => 20,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_HTTPHEADER     => ['Accept: application/json'],
-            CURLOPT_USERAGENT      => 'Symcon PollenForecast/1.18'
+            CURLOPT_USERAGENT      => 'Symcon PollenForecast/1.19'
         ]);
         $response = curl_exec($curl);
         $error = curl_error($curl);
@@ -338,23 +339,68 @@ class PollenForecast extends IPSModule
         return strtolower(str_replace(['Ä', 'Ö', 'Ü'], ['ä', 'ö', 'ü'], $text));
     }
 
-    /** Names of the own allergens from the property (comma, semicolon or line separated). */
+    /**
+     * Names of the own allergens (lower case): from the selection list (JSON rows {Name, Mine})
+     * or, for 1.18 configurations, from comma, semicolon or line separated text.
+     */
     private function MyAllergens(): array
     {
-        $parts = preg_split('/[,;\n]+/', $this->Lower($this->ReadPropertyString('MyAllergens'))) ?: [];
+        $raw = trim($this->ReadPropertyString('MyAllergens'));
+        $rows = json_decode($raw, true);
+        if (is_array($rows)) {
+            $names = [];
+            foreach ($rows as $row) {
+                if (is_array($row) && !empty($row['Mine']) && trim((string) ($row['Name'] ?? '')) !== '') {
+                    $names[] = $this->Lower(trim((string) $row['Name']));
+                }
+            }
+            return $names;
+        }
+        $parts = preg_split('/[,;\n]+/', $this->Lower($raw)) ?: [];
         return array_values(array_filter(array_map('trim', $parts), fn ($p) => $p !== ''));
     }
 
-    /** True if the allergen matches one of the own allergens (part of the name, e.g. "birke" or "gräser"). */
+    /** True if the allergen is one of the own allergens (same short name, or part of the name for typed text). */
     private function IsMine(string $title): bool
     {
         $name = $this->Lower($title);
+        $short = $this->Lower($this->ShortTitle($title));
         foreach ($this->MyAllergens() as $mine) {
-            if (str_contains($name, $mine)) {
+            if ($mine === $short || str_contains($name, $mine)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Rows of the selection list "My allergens": all allergens of the data, sorted by start of the season, plus selected ones without data. */
+    private function AllergenListValues(): array
+    {
+        $allergens = $this->Forecast()['allergens'];
+        usort($allergens, fn ($a, $b) => [$a['from'] ?: 13, $this->ShortTitle($a['title'])] <=> [$b['from'] ?: 13, $this->ShortTitle($b['title'])]);
+        $rows = [];
+        $seen = [];
+        foreach ($allergens as $allergen) {
+            $short = $this->ShortTitle($allergen['title']);
+            if (isset($seen[$this->Lower($short)])) {
+                continue;
+            }
+            $seen[$this->Lower($short)] = true;
+            $rows[] = ['Name' => $short, 'Mine' => $this->IsMine($allergen['title'])];
+        }
+        foreach ($this->MyAllergens() as $mine) {
+            $found = false;
+            foreach (array_keys($seen) as $name) {
+                if ($name === $mine || str_contains($name, $mine)) {
+                    $found = true;
+                    break;
+                }
+            }
+            if (!$found) {
+                $rows[] = ['Name' => ucfirst($mine), 'Mine' => true];
+            }
+        }
+        return $rows;
     }
 
     /** Time until the start of the season as text, e.g. "in about 4 weeks". */
@@ -631,7 +677,7 @@ class PollenForecast extends IPSModule
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_TIMEOUT        => 15,
                 CURLOPT_CONNECTTIMEOUT => 8,
-                CURLOPT_USERAGENT      => 'SymconPollenForecast/1.18 (+https://github.com/cbeham1/SymconPollen)'
+                CURLOPT_USERAGENT      => 'SymconPollenForecast/1.19 (+https://github.com/cbeham1/SymconPollen)'
             ]);
             $png = curl_exec($curl);
             $http = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);

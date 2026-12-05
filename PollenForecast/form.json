@@ -105,18 +105,39 @@
                     "caption": "Instance tile: show only allergens with pollen load"
                 },
                 {
-                    "type": "ValidationTextBox",
-                    "name": "MyAllergens",
-                    "caption": "My allergens"
-                },
-                {
                     "type": "Label",
-                    "caption": "Own allergens, separated by commas (e.g. Birke, Gräser). They are highlighted in the tile, the others are dimmed, and \"Next\" only shows them. Empty = all."
+                    "caption": "My allergens: ticked allergens are highlighted in the tile, the others are dimmed, and \"Next\" only shows them. None ticked = all."
                 },
                 {
                     "type": "Label",
                     "name": "MyAllergensHint",
-                    "caption": ""
+                    "caption": "The list of allergens appears after the first update."
+                },
+                {
+                    "type": "List",
+                    "name": "MyAllergens",
+                    "caption": "My allergens",
+                    "rowCount": 10,
+                    "add": false,
+                    "delete": false,
+                    "columns": [
+                        {
+                            "caption": "Allergen",
+                            "name": "Name",
+                            "width": "auto",
+                            "add": ""
+                        },
+                        {
+                            "caption": "Allergic",
+                            "name": "Mine",
+                            "width": "110px",
+                            "add": false,
+                            "edit": {
+                                "type": "CheckBox"
+                            }
+                        }
+                    ],
+                    "values": []
                 },
                 {
                     "type": "CheckBox",
