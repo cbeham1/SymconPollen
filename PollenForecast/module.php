@@ -20,26 +20,26 @@ class PollenForecast extends IPSModule
         'IT'                        => 'Italy', 'LV' => 'Latvia', 'LT' => 'Lithuania', 'PL' => 'Poland', 'SE' => 'Sweden', 'TR' => 'Turkey', 'UA' => 'Ukraine'];
     private const LEVEL_COLORS = ['#8a96a3', '#7bc96f', '#f1c40f', '#e67e22', '#e74c3c'];
     private const CATEGORY_COLORS = ['tree' => '#6fbf73', 'conifer' => '#3fa7a0', 'grass' => '#e3c84a', 'herb' => '#e08a4a', 'spore' => '#a78bdb'];
-    // name part (Latin first, then German) => [icon category, typical season from month, to month] (Central Europe)
+    // name part (Latin first, then German) => [icon category, typical season from month, to month, main flowering from month, to month] (Central Europe)
     private const ALLERGENS = [
-        'corylus'  => ['tree', 1, 3], 'alnus' => ['tree', 2, 4], 'cupress' => ['conifer', 2, 4], 'taxus' => ['conifer', 2, 4],
-        'populus'  => ['tree', 3, 4], 'salix' => ['tree', 3, 4], 'fraxinus' => ['tree', 3, 5], 'carpinus' => ['tree', 4, 5],
-        'betula'   => ['tree', 3, 5], 'platanus' => ['tree', 4, 5], 'quercus' => ['tree', 4, 5], 'fagus' => ['tree', 4, 5],
-        'pinus'    => ['conifer', 5, 6], 'pinaceae' => ['conifer', 5, 6], 'olea' => ['tree', 5, 6], 'juglans' => ['tree', 5, 6],
-        'tilia'    => ['tree', 6, 7], 'castanea' => ['tree', 6, 7], 'ailanthus' => ['tree', 6, 7],
-        'poaceae'  => ['grass', 5, 8], 'secale' => ['grass', 5, 6], 'plantago' => ['herb', 5, 8], 'rumex' => ['herb', 5, 7],
-        'urtica'   => ['herb', 6, 9], 'artemisia' => ['herb', 7, 9], 'ambrosia' => ['herb', 8, 10], 'chenopod' => ['herb', 7, 9],
-        'amaranth' => ['herb', 7, 9], 'alternaria' => ['spore', 5, 10], 'cladosporium' => ['spore', 5, 10],
-        'hasel'    => ['tree', 1, 3], 'erle' => ['tree', 2, 4], 'zypress' => ['conifer', 2, 4], 'eibe' => ['conifer', 2, 4],
-        'pappel'   => ['tree', 3, 4], 'weide' => ['tree', 3, 4], 'hainbuche' => ['tree', 4, 5], 'esche' => ['tree', 3, 5],
-        'birke'    => ['tree', 3, 5], 'platane' => ['tree', 4, 5], 'eiche' => ['tree', 4, 5], 'buche' => ['tree', 4, 5],
-        'kiefer'   => ['conifer', 5, 6], 'föhre' => ['conifer', 5, 6], 'ölbaum' => ['tree', 5, 6], 'olive' => ['tree', 5, 6],
-        'walnuss'  => ['tree', 5, 6], 'linde' => ['tree', 6, 7], 'kastanie' => ['tree', 6, 7], 'götterbaum' => ['tree', 6, 7],
-        'gräser'   => ['grass', 5, 8], 'gras' => ['grass', 5, 8], 'roggen' => ['grass', 5, 6], 'wegerich' => ['herb', 5, 8],
-        'ampfer'   => ['herb', 5, 7], 'nessel' => ['herb', 6, 9], 'beifuß' => ['herb', 7, 9], 'beifuss' => ['herb', 7, 9],
-        'ragweed'  => ['herb', 8, 10], 'traubenkraut' => ['herb', 8, 10], 'gänsefuß' => ['herb', 7, 9], 'pilz' => ['spore', 5, 10],
-        'birch'    => ['tree', 3, 5], 'hazel' => ['tree', 1, 3], 'alder' => ['tree', 2, 4], 'grass' => ['grass', 5, 8],
-        'mugwort'  => ['herb', 7, 9], 'spore' => ['spore', 5, 10]
+        'corylus'  => ['tree', 1, 3, 2, 2], 'alnus' => ['tree', 2, 4, 2, 3], 'cupress' => ['conifer', 2, 4, 3, 3], 'taxus' => ['conifer', 2, 4, 3, 3],
+        'populus'  => ['tree', 3, 4, 3, 3], 'salix' => ['tree', 3, 4, 4, 4], 'fraxinus' => ['tree', 3, 5, 4, 4], 'carpinus' => ['tree', 4, 5, 4, 4],
+        'betula'   => ['tree', 3, 5, 4, 4], 'platanus' => ['tree', 4, 5, 4, 4], 'quercus' => ['tree', 4, 5, 5, 5], 'fagus' => ['tree', 4, 5, 5, 5],
+        'pinus'    => ['conifer', 5, 6, 5, 5], 'pinaceae' => ['conifer', 5, 6, 5, 5], 'olea' => ['tree', 5, 6, 5, 5], 'juglans' => ['tree', 5, 6, 5, 5],
+        'tilia'    => ['tree', 6, 7, 6, 6], 'castanea' => ['tree', 6, 7, 6, 6], 'ailanthus' => ['tree', 6, 7, 6, 6],
+        'poaceae'  => ['grass', 5, 8, 5, 6], 'secale' => ['grass', 5, 6, 5, 5], 'plantago' => ['herb', 5, 8, 6, 7], 'rumex' => ['herb', 5, 7, 5, 6],
+        'urtica'   => ['herb', 6, 9, 7, 8], 'artemisia' => ['herb', 7, 9, 8, 8], 'ambrosia' => ['herb', 8, 10, 8, 9], 'chenopod' => ['herb', 7, 9, 8, 8],
+        'amaranth' => ['herb', 7, 9, 8, 8], 'alternaria' => ['spore', 5, 10, 7, 8], 'cladosporium' => ['spore', 5, 10, 7, 8],
+        'hasel'    => ['tree', 1, 3, 2, 2], 'erle' => ['tree', 2, 4, 2, 3], 'zypress' => ['conifer', 2, 4, 3, 3], 'eibe' => ['conifer', 2, 4, 3, 3],
+        'pappel'   => ['tree', 3, 4, 3, 3], 'weide' => ['tree', 3, 4, 4, 4], 'hainbuche' => ['tree', 4, 5, 4, 4], 'esche' => ['tree', 3, 5, 4, 4],
+        'birke'    => ['tree', 3, 5, 4, 4], 'platane' => ['tree', 4, 5, 4, 4], 'eiche' => ['tree', 4, 5, 5, 5], 'buche' => ['tree', 4, 5, 5, 5],
+        'kiefer'   => ['conifer', 5, 6, 5, 5], 'föhre' => ['conifer', 5, 6, 5, 5], 'ölbaum' => ['tree', 5, 6, 5, 5], 'olive' => ['tree', 5, 6, 5, 5],
+        'walnuss'  => ['tree', 5, 6, 5, 5], 'linde' => ['tree', 6, 7, 6, 6], 'kastanie' => ['tree', 6, 7, 6, 6], 'götterbaum' => ['tree', 6, 7, 6, 6],
+        'gräser'   => ['grass', 5, 8, 5, 6], 'gras' => ['grass', 5, 8, 5, 6], 'roggen' => ['grass', 5, 6, 5, 5], 'wegerich' => ['herb', 5, 8, 6, 7],
+        'ampfer'   => ['herb', 5, 7, 5, 6], 'nessel' => ['herb', 6, 9, 7, 8], 'beifuß' => ['herb', 7, 9, 8, 8], 'beifuss' => ['herb', 7, 9, 8, 8],
+        'ragweed'  => ['herb', 8, 10, 8, 9], 'traubenkraut' => ['herb', 8, 10, 8, 9], 'gänsefuß' => ['herb', 7, 9, 8, 8], 'pilz' => ['spore', 5, 10, 7, 8],
+        'birch'    => ['tree', 3, 5, 4, 4], 'hazel' => ['tree', 1, 3, 2, 2], 'alder' => ['tree', 2, 4, 2, 3], 'grass' => ['grass', 5, 8, 5, 6],
+        'mugwort'  => ['herb', 7, 9, 8, 8], 'spore' => ['spore', 5, 10, 7, 8]
     ];
     // SVG content (24×24, stroke) per category
     private const ICONS = [
@@ -64,6 +64,7 @@ class PollenForecast extends IPSModule
         $this->RegisterPropertyInteger('ImageMedia', 0);
         $this->RegisterPropertyInteger('TileTheme', 0);
         $this->RegisterPropertyBoolean('OnlyLoaded', false);
+        $this->RegisterPropertyString('MyAllergens', '');
         $this->RegisterPropertyBoolean('ShowStatusTile', true);
         $this->RegisterPropertyBoolean('AllergenVariables', true);
 
@@ -143,6 +144,11 @@ class PollenForecast extends IPSModule
                     if (($item['name'] ?? '') === 'Country') {
                         $item['options'] = $options;
                     }
+                    if (($item['name'] ?? '') === 'MyAllergensHint') {
+                        $names = array_unique(array_map(fn ($a) => $this->ShortTitle($a['title']), $this->Forecast()['allergens']));
+                        $item['caption'] = $names === [] ? $this->Translate('Available names appear after the first update.')
+                            : sprintf($this->Translate('Available: %s'), implode(', ', $names));
+                    }
                 }
                 unset($item);
             }
@@ -186,7 +192,7 @@ class PollenForecast extends IPSModule
             CURLOPT_TIMEOUT        => 20,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_HTTPHEADER     => ['Accept: application/json'],
-            CURLOPT_USERAGENT      => 'Symcon PollenForecast/1.1'
+            CURLOPT_USERAGENT      => 'Symcon PollenForecast/1.18'
         ]);
         $response = curl_exec($curl);
         $error = curl_error($curl);
@@ -308,22 +314,62 @@ class PollenForecast extends IPSModule
                 $levels[] = max(0, min(4, (int) ($entry['contamination_' . $i] ?? 0)));
             }
             $title = trim((string) ($entry['poll_title'] ?? ''));
-            [$category, $from, $to] = $this->Classify($title);
-            $allergens[] = ['id' => (int) $entry['poll_id'], 'title' => $title, 'levels' => $levels, 'cat' => $category, 'from' => $from, 'to' => $to];
+            [$category, $from, $to, $peakFrom, $peakTo] = $this->Classify($title);
+            $allergens[] = ['id' => (int) $entry['poll_id'], 'title' => $title, 'levels' => $levels, 'cat' => $category, 'from' => $from, 'to' => $to,
+                'peakFrom'       => $peakFrom, 'peakTo' => $peakTo, 'mine' => $this->IsMine($title)];
         }
         return ['days' => $days, 'allergens' => $allergens];
     }
 
-    /** Category (icon) and typical season (months) of an allergen, by Latin or German name. */
+    /** Category (icon), typical season and main flowering (months) of an allergen, by Latin or German name. */
     private function Classify(string $title): array
     {
-        $name = strtolower(str_replace(['Ä', 'Ö', 'Ü'], ['ä', 'ö', 'ü'], $title));
+        $name = $this->Lower($title);
         foreach (self::ALLERGENS as $key => $info) {
             if (str_contains($name, $key)) {
                 return $info;
             }
         }
-        return ['herb', 0, 0];
+        return ['herb', 0, 0, 0, 0];
+    }
+
+    private function Lower(string $text): string
+    {
+        return strtolower(str_replace(['Ä', 'Ö', 'Ü'], ['ä', 'ö', 'ü'], $text));
+    }
+
+    /** Names of the own allergens from the property (comma, semicolon or line separated). */
+    private function MyAllergens(): array
+    {
+        $parts = preg_split('/[,;\n]+/', $this->Lower($this->ReadPropertyString('MyAllergens'))) ?: [];
+        return array_values(array_filter(array_map('trim', $parts), fn ($p) => $p !== ''));
+    }
+
+    /** True if the allergen matches one of the own allergens (part of the name, e.g. "birke" or "gräser"). */
+    private function IsMine(string $title): bool
+    {
+        $name = $this->Lower($title);
+        foreach ($this->MyAllergens() as $mine) {
+            if (str_contains($name, $mine)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Time until the start of the season as text, e.g. "in about 4 weeks". */
+    private function TimeUntil(int $month): string
+    {
+        $today = mktime(0, 0, 0, (int) date('n'), (int) date('j'), (int) date('Y'));
+        $year = (int) date('Y') + ($month < (int) date('n') || ($month === (int) date('n') && (int) date('j') > 1) ? 1 : 0);
+        $days = (int) round((mktime(0, 0, 0, $month, 1, $year) - $today) / 86400);
+        if ($days < 14) {
+            return sprintf($this->Translate('in about %d days'), max(1, $days));
+        }
+        if ($days <= 56) {
+            return sprintf($this->Translate('in about %d weeks'), (int) round($days / 7));
+        }
+        return sprintf($this->Translate('in about %d months'), (int) round($days / 30.44));
     }
 
     /** True if no allergen and no allergy risk is above 0 on any day. */
@@ -342,10 +388,14 @@ class PollenForecast extends IPSModule
         return true;
     }
 
-    /** Allergens whose typical season starts next (outside the season), at most $count different start months. */
+    /** Allergens whose typical season starts next (outside the season), at most $count different start months; only own allergens if set. */
     private function NextSeason(array $allergens, int $count = 3): array
     {
         $month = (int) date('n');
+        $mine = array_filter($allergens, fn ($a) => !empty($a['mine']) && $a['from'] > 0);
+        if ($mine !== []) {
+            $allergens = $mine;
+        }
         $next = [];
         foreach ($allergens as $allergen) {
             if ($allergen['from'] <= 0) {
@@ -355,7 +405,8 @@ class PollenForecast extends IPSModule
                 ? ($month >= $allergen['from'] && $month <= $allergen['to'])
                 : ($month >= $allergen['from'] || $month <= $allergen['to']);
             $distance = $in ? 0 : ($allergen['from'] - $month + 12) % 12;
-            $next[] = ['title' => $this->ShortTitle($allergen['title']), 'cat' => $allergen['cat'], 'from' => $allergen['from'], 'in' => $in, 'distance' => $distance];
+            $next[] = ['title' => $this->ShortTitle($allergen['title']), 'cat' => $allergen['cat'], 'from' => $allergen['from'], 'in' => $in, 'distance' => $distance,
+                'when'         => $in ? $this->Translate('in season') : $this->TimeUntil($allergen['from'])];
         }
         usort($next, fn ($a, $b) => [$a['distance'], $a['from'], $a['title']] <=> [$b['distance'], $b['from'], $b['title']]);
         $months = [];
@@ -425,12 +476,16 @@ class PollenForecast extends IPSModule
     private function DayLabels(int $count): array
     {
         $weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        $long = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
         $labels = [];
         for ($i = 0; $i < $count; $i++) {
             $ts = strtotime('+' . $i . ' day');
+            $w = (int) date('w', $ts);
+            $relative = $i === 0 ? $this->Translate('Today') : ($i === 1 ? $this->Translate('Tomorrow') : '');
             $labels[] = [
-                'name' => $i === 0 ? $this->Translate('Today') : ($i === 1 ? $this->Translate('Tomorrow') : $this->Translate($weekdays[(int) date('w', $ts)])),
-                'date' => date('j.n.', $ts)
+                'name'  => $relative !== '' ? $relative : $this->Translate($weekdays[$w]),
+                'long'  => $relative !== '' ? $relative . ' · ' . $this->Translate($weekdays[$w]) : $this->Translate($long[$w]),
+                'date'  => date('j.n.', $ts)
             ];
         }
         return $labels;
@@ -478,7 +533,7 @@ class PollenForecast extends IPSModule
         foreach (['Allergy risk', 'Today', 'Tomorrow', 'Allergy risk in the course of the day', 'No data yet', 'No pollen load',
             'Source: Austrian Pollen Information Service, www.polleninformation.at', 'as of', 'none', 'low', 'moderate', 'high', 'very high',
             'No pollen flight', 'No pollen load in the next days', 'Monitored allergens', 'Trees', 'Conifers', 'Grasses', 'Herbs', 'Fungal spores',
-            'in season', 'from', 'Pollen calendar (typical season, Central Europe)', 'Next:'] as $text) {
+            'in season', 'from', 'Pollen calendar (typical season, Central Europe)', 'Next:', 'Main flowering', 'Today', 'My allergens'] as $text) {
             $translate[$text] = $this->Translate($text);
         }
         $status = $this->GetStatus();
@@ -495,6 +550,9 @@ class PollenForecast extends IPSModule
             'next'      => $next,
             'icons'     => self::ICONS,
             'month'     => (int) date('n'),
+            'day'       => (int) date('j'),
+            'mdays'     => (int) date('t'),
+            'hasMine'   => $this->MyAllergens() !== [],
             'months'    => array_map(fn ($m) => $this->MonthName($m), range(1, 12)),
             'days'      => $forecast['days'],
             'labels'    => $this->DayLabels(count($forecast['days'])),
@@ -573,7 +631,7 @@ class PollenForecast extends IPSModule
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_TIMEOUT        => 15,
                 CURLOPT_CONNECTTIMEOUT => 8,
-                CURLOPT_USERAGENT      => 'SymconPollenForecast/1.17 (+https://github.com/cbeham1/SymconPollen)'
+                CURLOPT_USERAGENT      => 'SymconPollenForecast/1.18 (+https://github.com/cbeham1/SymconPollen)'
             ]);
             $png = curl_exec($curl);
             $http = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
@@ -624,7 +682,7 @@ class PollenForecast extends IPSModule
             foreach (array_slice($this->NextSeason($forecast['allergens']), 0, 4) as $entry) {
                 $c = self::CATEGORY_COLORS[$entry['cat']] ?? self::CATEGORY_COLORS['herb'];
                 $list .= '<span class="ch" style="--k:' . $c . '">' . $this->Icon($entry['cat']) . $e($entry['title']) . ' '
-                    . $e($entry['in'] ? $this->Translate('in season') : $this->Translate('from') . ' ' . $this->MonthName($entry['from'])) . '</span>';
+                    . $e($entry['when']) . '</span>';
             }
             if ($list !== '') {
                 $list = '<div class="nl">' . $e($this->Translate('Next:')) . '</div><div class="cs">' . $list . '</div>';

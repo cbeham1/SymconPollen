@@ -105,6 +105,20 @@
                     "caption": "Instance tile: show only allergens with pollen load"
                 },
                 {
+                    "type": "ValidationTextBox",
+                    "name": "MyAllergens",
+                    "caption": "My allergens"
+                },
+                {
+                    "type": "Label",
+                    "caption": "Own allergens, separated by commas (e.g. Birke, Gräser). They are highlighted in the tile, the others are dimmed, and \"Next\" only shows them. Empty = all."
+                },
+                {
+                    "type": "Label",
+                    "name": "MyAllergensHint",
+                    "caption": ""
+                },
+                {
                     "type": "CheckBox",
                     "name": "ShowStatusTile",
                     "caption": "Compact status tile (HTML box variable)"

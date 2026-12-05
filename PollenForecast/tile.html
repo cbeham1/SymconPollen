@@ -55,7 +55,7 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .mx{display:grid;grid-template-columns:minmax(8em,1.4fr) repeat(var(--n),minmax(3.4em,1fr));grid-auto-rows:minmax(1.9em,1fr);gap:.3em .35em;align-items:center;min-height:100%}
 .mx .gh{align-self:end}
 .cl{align-self:stretch;justify-content:center}
-.mx .dh{text-align:center;font-size:1em;color:var(--sub);line-height:1.2;padding:.2em 0}.mx .dh b{display:block;color:var(--fg);font-size:1.3em}
+.mx .dh{text-align:left;font-size:1em;color:var(--sub);line-height:1.15;padding:.2em .3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mx .dh b{display:block;color:var(--fg);font-size:1.7em;font-weight:800;letter-spacing:-.02em}
 .mx .rk{display:flex;align-items:center;justify-content:center;gap:.35em;border-radius:7px;padding:.35em 0;font-size:1.15em;font-weight:700;background:var(--box);border-bottom:3px solid var(--c)}
 .mx .rl{font-size:.85em;color:var(--sub);font-weight:600}
 .mx .gh{grid-column:1/-1;display:flex;align-items:center;gap:.45em;margin-top:.45em;padding-bottom:.15em;border-bottom:1px solid var(--line);font-size:.78em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub)}
@@ -73,7 +73,14 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .calm{display:flex;align-items:center;gap:.8em;border-radius:10px;padding:.7em .9em;background:color-mix(in srgb,var(--calm) 13%,transparent);border:1px solid color-mix(in srgb,var(--calm) 35%,transparent)}
 .calm svg.ic{width:2em;height:2em;color:var(--calm)}.calm b{display:block;font-size:1.05em}.calm span{color:var(--sub);font-size:.9em}
 .days{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:.4em}
-.days div{text-align:center;background:var(--box2);border-radius:10px;padding:.5em .3em;font-size:1.05em;color:var(--sub);backdrop-filter:blur(2px)}.days b{display:block;color:var(--fg);font-size:1.3em;line-height:1.2}
+.days>div{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:.5em;background:var(--box2);border-radius:10px;padding:.45em .8em .7em;overflow:hidden;backdrop-filter:blur(2px);min-width:0}
+.days .dd{min-width:0}
+.days .dt{display:block;color:var(--fg);font-size:2.1em;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.days .dn{display:block;color:var(--fg);opacity:.85;font-size:1em;margin-top:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.days .dr{display:block;color:var(--sub);font-size:.85em;margin-top:.15em;white-space:nowrap}
+.days .dk{flex:none;min-width:1.9em;text-align:center;border-radius:8px;padding:.15em .4em;font-size:1.25em;font-weight:800;color:#fff;background:var(--c);margin-top:.25em}
+.days .db{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--seg)}.days .db i{display:block;height:100%;background:var(--c)}
+@container (max-width:620px){.days .dr{display:none}.days .dt{font-size:1.7em}}
 .sh{font-size:.78em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin-top:.2em}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5em,1fr));gap:.4em}
 .chip{display:flex;align-items:center;gap:.5em;background:var(--box);border-radius:8px;padding:.4em .6em;min-width:0}
@@ -90,13 +97,22 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .pt.vl .cal .rw.z{background:rgba(0,0,0,.035)}
 .cal .co{border-radius:6px}.cal .co.alt{background:var(--box)}
 .cal .co.now{background:color-mix(in srgb,var(--l1) 16%,transparent);outline:1px solid color-mix(in srgb,var(--l1) 55%,transparent)}
-.cal .mh{grid-row:1;text-align:center;font-size:.75em;color:var(--sub);padding:.2em 0;z-index:1}.cal .mh.now{color:var(--l1);font-weight:700}
+.cal .mh{grid-row:1;text-align:center;font-size:.95em;font-weight:600;color:var(--sub);padding:.25em 0 .3em;z-index:1;white-space:nowrap}.cal .mh.now{color:var(--l1);font-weight:800}
+.cal .td{position:relative;z-index:3;pointer-events:none}
+.cal .td i{position:absolute;top:1.6em;bottom:0;width:2px;margin-left:-1px;background:var(--fg);opacity:.85;border-radius:1px}
+.cal .td i:before{content:"";position:absolute;top:-.3em;left:50%;width:.55em;height:.55em;margin-left:-.275em;border-radius:50%;background:var(--fg)}
+.cal .pk{align-self:center;height:clamp(10px,78%,26px);margin:0 3px;border-radius:999px;background:var(--cc);z-index:2}
+.cal .rw.mine{background:color-mix(in srgb,var(--l1) 9%,transparent)}
+.cal .cn.dim{opacity:.5}.cal .bar.dim{opacity:.2}.cal .pk.dim{opacity:.38}.mx .dm{opacity:.42}
+.cal .cn.mine span{font-weight:800}
+.sh{display:flex;align-items:center;gap:1em}.sh .lg{margin-left:auto;display:flex;align-items:center;gap:1em;text-transform:none;letter-spacing:0;font-weight:600}
+.sh .lg span{display:flex;align-items:center;gap:.4em}.sh .lg i{display:inline-block;width:2.2em;height:.55em;border-radius:999px;background:var(--sub);opacity:.5}.sh .lg i.p{height:.8em;opacity:1}.sh .lg i.t{width:2px;height:1.1em;border-radius:1px;background:var(--fg);opacity:.85}
 .cal .cn{display:flex;align-items:center;gap:.5em;min-width:0;z-index:1;padding:0 .5em 0 .3em;font-size:1.15em;font-weight:600}
 .cal .cn svg{color:var(--cc)}.cal .cn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cal .cn.nx1 span{font-weight:800}
-.cal .bar{align-self:center;height:clamp(8px,62%,22px);margin:0 3px;border-radius:999px;background:var(--cc);opacity:.55;z-index:1}
-.cal .bar.nx1{opacity:1;box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 35%,transparent)}
-.cal .bar.in{opacity:1}
+.cal .bar{align-self:center;height:clamp(6px,46%,16px);margin:0 3px;border-radius:999px;background:var(--cc);opacity:.45;z-index:1}
+.cal .bar.nx1{opacity:.7;box-shadow:0 0 0 2px color-mix(in srgb,var(--cc) 35%,transparent)}
+.cal .bar.in{opacity:.7}
 .pt,.ct{--tree:#6fbf73;--conifer:#3fa7a0;--grass:#e3c84a;--herb:#e08a4a;--spore:#a78bdb}
 
 /* course of the day */
@@ -198,7 +214,7 @@ function render() {
     + '<div class="hcol"><div class="ht">';
   if (quiet) {
     h += '<div class="lv">' + esc(T('No pollen flight')) + '</div><div class="hn">' + esc(T('No pollen load in the next days')) + '</div>';
-    if ((D.next || []).length) h += '<div class="nx"><em>' + esc(T('Next:')) + '</em>' + D.next.map(n => '<span style="--cc:var(--' + (n.cat || 'herb') + ')">' + icon(n.cat) + esc(n.title) + ' ' + esc(n.in ? T('in season') : T('from') + ' ' + n.month) + '</span>').join('') + '</div>';
+    if ((D.next || []).length) h += '<div class="nx"><em>' + esc(T('Next:')) + '</em>' + D.next.map(n => '<span style="--cc:var(--' + (n.cat || 'herb') + ')">' + icon(n.cat) + esc(n.title) + ' ' + esc(n.when || (n.in ? T('in season') : T('from') + ' ' + n.month)) + '</span>').join('') + '</div>';
   } else {
     h += '<div class="lv">' + esc(T('Allergy risk')) + ' <span>' + esc(T(LV[rl])) + '</span></div>'
       + '<div class="hn">' + esc(D.hint || (days.length ? '' : T('No data yet'))) + '</div>';
@@ -209,37 +225,48 @@ function render() {
   if (!days.length) {
     if (!D.error) h += '<div class="empty">' + esc(T('No data yet')) + '</div>';
   } else if (quiet) {
-    h += '<div class="days" style="--n:' + days.length + '">' + D.labels.map((l, i) => '<div><b>' + esc(l.name) + '</b>' + esc(l.date) + ' · ' + esc(T('Allergy risk')) + ' ' + (days[i].risk ?? '–') + '/10</div>').join('') + '</div>';
+    h += '<div class="days" style="--n:' + days.length + '">' + D.labels.map((l, i) => {
+      const r = days[i].risk, c = r > 0 ? col(riskLevel(r)) : 'var(--calm)';
+      return '<div style="--c:' + c + '"><span class="dd"><b class="dt">' + esc(l.date) + '</b><span class="dn">' + esc(l.long || l.name) + '</span>'
+        + '<span class="dr">' + esc(T('Allergy risk')) + ' ' + (r ?? '–') + '/10</span></span><span class="dk">' + (r ?? '–') + '</span>'
+        + '<span class="db"><i style="width:' + Math.max(2, (r || 0) * 10) + '%"></i></span></div>';
+    }).join('') + '</div>';
     const nextIds = (D.next || []).filter(n => !n.in).map(n => n.title);
-    const list = (D.allergens || []).filter(a => a.from > 0).sort((a, b) => ((a.from - D.month + 12) % 12) - ((b.from - D.month + 12) % 12) || short(a.title).localeCompare(short(b.title)));
+    const mineFirst = (a, b) => D.hasMine ? (b.mine ? 1 : 0) - (a.mine ? 1 : 0) : 0;
+    const list = (D.allergens || []).filter(a => a.from > 0).sort((a, b) => mineFirst(a, b) || ((a.from - D.month + 12) % 12) - ((b.from - D.month + 12) % 12) || short(a.title).localeCompare(short(b.title)));
     const inSeason = a => a.from <= a.to ? (D.month >= a.from && D.month <= a.to) : (D.month >= a.from || D.month <= a.to);
-    h += '<div class="sh">' + esc(T('Pollen calendar (typical season, Central Europe)')) + '</div><div class="cal ct" style="grid-template-rows:auto repeat(' + Math.max(1, list.length) + ',minmax(1.35em,1fr))">';
-    for (let m = 1; m <= 12; m++) h += '<div class="co' + (m === D.month ? ' now' : (m % 2 ? ' alt' : '')) + '" style="grid-row:1/' + (list.length + 2) + ';grid-column:' + (m + 1) + '"></div><div class="mh' + (m === D.month ? ' now' : '') + '" style="grid-column:' + (m + 1) + '">' + esc(month(m)) + '</div>';
+    const rows = list.length + 2;
+    h += '<div class="sh"><span>' + esc(T('Pollen calendar (typical season, Central Europe)')) + '</span><span class="lg"><span><i></i><i class="p"></i>' + esc(T('Main flowering')) + '</span><span><i class="t"></i>' + esc(T('Today')) + '</span></span></div>'
+      + '<div class="cal ct" style="grid-template-rows:auto repeat(' + Math.max(1, list.length) + ',minmax(1.35em,1fr))">';
+    for (let m = 1; m <= 12; m++) h += '<div class="co' + (m === D.month ? ' now' : (m % 2 ? ' alt' : '')) + '" style="grid-row:1/' + rows + ';grid-column:' + (m + 1) + '"></div><div class="mh' + (m === D.month ? ' now' : '') + '" style="grid-column:' + (m + 1) + '">' + esc(month(m)) + '</div>';
     list.forEach((a, i) => {
-      const row = i + 2, cc = 'var(--' + (a.cat || 'herb') + ')', nx = nextIds.includes(short(a.title)) ? ' nx1' : '', cls = nx + (inSeason(a) ? ' in' : '');
-      h += '<div class="rw' + (i % 2 ? '' : ' z') + '" style="grid-row:' + row + '"></div>';
-      h += '<div class="cn' + nx + '" title="' + esc(a.title) + '" style="grid-row:' + row + ';grid-column:1;--cc:' + cc + '">' + icon(a.cat) + '<span>' + esc(short(a.title)) + '</span></div>';
-      const spans = a.from <= a.to ? [[a.from, a.to]] : [[a.from, 12], [1, a.to]];
-      spans.forEach(([f, t]) => { h += '<div class="bar' + cls + '" title="' + esc(season(a)) + '" style="grid-row:' + row + ';grid-column:' + (f + 1) + '/' + (t + 2) + ';--cc:' + cc + '"></div>'; });
+      const row = i + 2, cc = 'var(--' + (a.cat || 'herb') + ')', nx = nextIds.includes(short(a.title)) ? ' nx1' : '';
+      const own = D.hasMine ? (a.mine ? ' mine' : ' dim') : '', cls = nx + (inSeason(a) ? ' in' : '') + own;
+      h += '<div class="rw' + (i % 2 ? '' : ' z') + (D.hasMine && a.mine ? ' mine' : '') + '" style="grid-row:' + row + '"></div>';
+      h += '<div class="cn' + nx + own + '" title="' + esc(a.title) + '" style="grid-row:' + row + ';grid-column:1;--cc:' + cc + '">' + icon(a.cat) + '<span>' + esc(short(a.title)) + '</span></div>';
+      const spans = (f, t) => f <= t ? [[f, t]] : [[f, 12], [1, t]];
+      spans(a.from, a.to).forEach(([f, t]) => { h += '<div class="bar' + cls + '" title="' + esc(season(a)) + '" style="grid-row:' + row + ';grid-column:' + (f + 1) + '/' + (t + 2) + ';--cc:' + cc + '"></div>'; });
+      if (a.peakFrom > 0) spans(a.peakFrom, a.peakTo).forEach(([f, t]) => { h += '<div class="pk' + own + '" title="' + esc(T('Main flowering') + ' ' + month(a.peakFrom) + (a.peakTo !== a.peakFrom ? '–' + month(a.peakTo) : '')) + '" style="grid-row:' + row + ';grid-column:' + (f + 1) + '/' + (t + 2) + ';--cc:' + cc + '"></div>'; });
     });
+    if (D.day && D.mdays) h += '<div class="td" style="grid-row:1/' + rows + ';grid-column:' + (D.month + 1) + '"><i style="left:' + ((D.day - 0.5) / D.mdays * 100).toFixed(1) + '%"></i></div>';
     h += '</div>';
   } else {
     let al = (D.allergens || []).slice();
     if (D.onlyLoaded) al = al.filter(a => a.levels.some(l => l > 0));
     const n = days.length;
     h += '<div class="scroll"><div class="mx" style="--n:' + n + '"><div></div>';
-    D.labels.forEach(l => { h += '<div class="dh"><b>' + esc(l.name) + '</b>' + esc(l.date) + '</div>'; });
+    D.labels.forEach(l => { h += '<div class="dh" title="' + esc(l.long || l.name) + '"><b>' + esc(l.date) + '</b>' + esc(l.name) + '</div>'; });
     h += '<div class="rl">' + esc(T('Allergy risk')) + '</div>';
     days.forEach(d => { h += '<div class="rk" style="--c:' + col(riskLevel(d.risk)) + '">' + (d.risk === null ? '–' : d.risk) + '</div>'; });
     if (!al.length) h += '<div class="an" style="grid-column:1/-1;color:var(--sub)">' + esc(T('No pollen load')) + '</div>';
     GROUPS.forEach(([cat, name]) => {
-      const rows = al.filter(a => (a.cat || 'herb') === cat).sort((a, b) => Math.max(...b.levels) - Math.max(...a.levels) || short(a.title).localeCompare(short(b.title)));
+      const rows = al.filter(a => (a.cat || 'herb') === cat).sort((a, b) => (D.hasMine ? (b.mine ? 1 : 0) - (a.mine ? 1 : 0) : 0) || Math.max(...b.levels) - Math.max(...a.levels) || short(a.title).localeCompare(short(b.title)));
       if (!rows.length) return;
       h += '<div class="gh">' + icon(cat) + esc(T(name)) + '</div>';
       rows.forEach(a => {
-        const top = Math.max(...a.levels);
-        h += '<div class="an" title="' + esc(a.title) + '" style="--c:' + (top > 0 ? col(top) : 'var(--sub)') + '">' + icon(a.cat) + '<span>' + esc(short(a.title)) + '</span><small>' + esc(season(a)) + '</small></div>';
-        a.levels.forEach(l => { h += '<div class="cl' + (l > 0 ? ' on' : '') + '" style="--c:' + col(l) + '">' + seg(l) + (l > 0 ? '<em>' + esc(T(LV[l])) + '</em>' : '') + '</div>'; });
+        const top = Math.max(...a.levels), dm = D.hasMine && !a.mine ? ' dm' : '';
+        h += '<div class="an' + dm + '" title="' + esc(a.title) + '" style="--c:' + (top > 0 ? col(top) : 'var(--sub)') + '">' + icon(a.cat) + '<span' + (D.hasMine && a.mine ? ' style="font-weight:800"' : '') + '>' + esc(short(a.title)) + '</span><small>' + esc(season(a)) + '</small></div>';
+        a.levels.forEach(l => { h += '<div class="cl' + (l > 0 ? ' on' : '') + dm + '" style="--c:' + col(l) + '">' + seg(l) + (l > 0 ? '<em>' + esc(T(LV[l])) + '</em>' : '') + '</div>'; });
       });
     });
     h += '</div></div>';
