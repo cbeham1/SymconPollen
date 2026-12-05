@@ -129,10 +129,14 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .more{align-self:flex-start;font-size:.85em;color:var(--sub);cursor:pointer;padding:.2em .5em;border-radius:6px;border:1px solid var(--line)}
 .more:hover{color:var(--fg)}
 /* layout 2: photo only as banner */
-.hb{position:relative;z-index:1;flex:none;height:clamp(110px,22cqh,210px);background:center 40%/cover no-repeat;border-radius:0 0 12px 12px;overflow:hidden;color:#fff}
+.hb{position:relative;z-index:1;flex:none;height:clamp(130px,25cqh,240px);border-radius:0 0 12px 12px;overflow:hidden;color:#fff;background:rgb(var(--bg))}
 .hb.art{background:linear-gradient(135deg,#1f5f3f 0%,#2f7d4f 45%,#8fae3c 100%)}
-.hb:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62) 0,rgba(0,0,0,.35) 45%,rgba(0,0,0,.1) 100%)}
-.hbt{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:.3em;padding:var(--top) 1.3em .5em;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.hb .hbi{position:absolute;inset:-6px;background:center 40%/cover no-repeat;filter:saturate(.45) brightness(.55) blur(2px)}
+.hb:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--bg),.85) 0,rgba(var(--bg),.55) 40%,rgba(var(--bg),.25) 100%),linear-gradient(180deg,transparent 60%,rgba(var(--bg),.9) 100%)}
+.hbt{position:absolute;inset:0;z-index:1;display:flex;align-items:center;gap:clamp(18px,2.6cqw,40px);padding:var(--top) 1.3em .7em 1.6em;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.hbt .ring{height:calc(100% - .2em);width:auto;margin:0 .3em 0 .2em}
+.hbt .ring>.rmap,.hbt .ring>.ri{box-shadow:0 0 0 clamp(5px,1cqh,9px) var(--c),0 0 clamp(10px,2cqh,20px) clamp(4px,.8cqh,8px) color-mix(in srgb,var(--c) 45%,transparent)}
+.hbc{display:flex;flex-direction:column;gap:.3em;min-width:0}
 .hbt .nx{margin-top:.2em}
 .cal .cg{grid-column:1/-1;align-self:end;display:flex;align-items:center;gap:.45em;z-index:2;font-size:.8em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);border-bottom:1px solid var(--line);padding:.35em .2em .15em}
 .cal .cg svg{color:var(--cc)}
@@ -141,7 +145,12 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 .pt:not(.qt) .l3{flex:0 0 46%}
 .pt.qt .l3+.body{flex:none}
 .w3{height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
-.wh{height:100%;max-height:100%;width:auto;aspect-ratio:1;max-width:58cqw;display:block}
+.wbox{position:relative;height:100%;max-height:100%;aspect-ratio:1;max-width:58cqw}
+.wh{width:100%;height:100%;display:block}
+.wc{position:absolute;left:50%;top:50%;width:31%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.wc .ring{width:100%;height:100%;margin:0}
+.wc .ring>.rmap,.wc .ring>.ri{box-shadow:0 0 0 clamp(6px,1.3cqh,12px) var(--c),0 0 clamp(12px,2.4cqh,24px) clamp(5px,1cqh,10px) color-mix(in srgb,var(--c) 50%,transparent)}
+.wc .rmap .pin{width:24%}.wc .rmap .at{font-size:6px;padding:1px 3px}
 .wh .wl{stroke:var(--line);stroke-width:1}
 .wh .wm{font-size:9px;fill:var(--sub);text-anchor:middle}.wh .wm.now{fill:var(--l1);font-weight:700}
 .wh .wr{fill:none;stroke:var(--seg);opacity:.45}
@@ -248,7 +257,7 @@ function wheelHtml(quiet, risk, c) {
     const a0 = ang(f) + 0.04, a1 = ang(t + 1) - 0.04 + (t < f ? 2 * Math.PI : 0), [x0, y0] = P(r, a0), [x1, y1] = P(r, a1);
     return 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + 'A' + r + ' ' + r + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1);
   };
-  const step = Math.min(15, 66 / Math.max(1, list.length)), w = Math.max(5, step * 0.55);
+  const step = Math.min(13, 46 / Math.max(1, list.length)), w = Math.max(5, step * 0.55);
   let s = '<svg class="wh" viewBox="0 0 240 240">';
   for (let m = 1; m <= 12; m++) {
     const [x, y] = P(112, ang(m) + Math.PI / 12), [lx, ly] = P(100, ang(m)), [lx2, ly2] = P(36, ang(m));
@@ -263,11 +272,10 @@ function wheelHtml(quiet, risk, c) {
     const [tx, ty] = P(r, -0.06);
     s += '<text x="' + (tx - 3).toFixed(1) + '" y="' + (ty + 3).toFixed(1) + '" class="wn">' + esc(short(a.title)) + '</text>';
   });
-  const ta = ang(D.month) + ((D.day || 1) - 0.5) / (D.mdays || 30) / 12 * 2 * Math.PI, [nx, ny] = P(102, ta);
-  s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" class="wt"/>';
-  s += '<circle cx="' + cx + '" cy="' + cy + '" r="22" style="fill:' + c + '"/>';
-  s += quiet ? '<g transform="translate(108 108)" class="wi">' + ((D.icons && D.icons.calm) || '') + '</g>' : '<text x="' + cx + '" y="' + (cy + 6) + '" class="wv">' + (risk ?? '–') + '</text>';
-  return s + '</svg>';
+  const ta = ang(D.month) + ((D.day || 1) - 0.5) / (D.mdays || 30) / 12 * 2 * Math.PI, [nx, ny] = P(102, ta), [sx, sy] = P(40, ta);
+  s += '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" class="wt"/>';
+  // centre: map circle with location (same as the other layouts), placed over the wheel
+  return '<div class="wbox">' + s + '</svg><div class="wc">' + ringHtml(quiet, risk) + '</div></div>';
 }
 
 function render() {
@@ -312,8 +320,8 @@ function render() {
   } else if (L === 1) {
     h = '<div class="hq" style="--c:' + c + '">' + ringHtml(quiet, risk) + '<div class="ht hx">' + head + '</div>' + chips + '</div><div class="body">';
   } else if (L === 2) {
-    h = '<div class="hb' + (IMG ? '' : ' art') + '"' + (IMG ? ' style="background-image:url(\'' + IMG + '\')"' : '') + '>' + (IMG ? '' : art())
-      + '<div class="hbt" style="--c:' + c + '"><div class="ht hx">' + head + '</div>' + chips + '</div></div><div class="body">';
+    h = '<div class="hb' + (IMG ? '' : ' art') + '">' + (IMG ? '<div class="hbi" style="background-image:url(\'' + IMG + '\')"></div>' : art())
+      + '<div class="hbt" style="--c:' + c + '">' + ringHtml(quiet, risk) + '<div class="hbc"><div class="ht hx">' + head + '</div>' + chips + '</div></div></div><div class="body">';
   } else {
     h = '<div class="body l3"><div class="w3" style="--c:' + c + '">' + wheelHtml(quiet, risk, c) + '</div><div class="r3"><div class="ht hx">' + head + '</div>'
       + (quiet && days.length ? dayCards(days.length).replace('class="days"', 'class="days d2"') : '') + chips + '</div></div><div class="body">';
