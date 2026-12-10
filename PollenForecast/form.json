@@ -137,6 +137,12 @@
                     "caption": "The list of allergens appears after the first update."
                 },
                 {
+                    "type": "Label",
+                    "name": "MyAllergensLost",
+                    "caption": "Versions up to 1.23 did not save the allergen names. Please tick your allergens again and apply the changes.",
+                    "visible": false
+                },
+                {
                     "type": "List",
                     "name": "MyAllergens",
                     "caption": "My allergens",
@@ -148,7 +154,11 @@
                             "caption": "Allergen",
                             "name": "Name",
                             "width": "auto",
-                            "add": ""
+                            "add": "",
+                            "edit": {
+                                "type": "ValidationTextBox",
+                                "enabled": false
+                            }
                         },
                         {
                             "caption": "Allergic",

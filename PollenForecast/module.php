@@ -151,6 +151,9 @@ class PollenForecast extends IPSModule
                     if (($item['name'] ?? '') === 'MyAllergensHint') {
                         $item['visible'] = $this->Forecast()['allergens'] === [];
                     }
+                    if (($item['name'] ?? '') === 'MyAllergensLost') {
+                        $item['visible'] = $this->MyAllergensLost();
+                    }
                 }
                 unset($item);
             }
@@ -170,6 +173,45 @@ class PollenForecast extends IPSModule
         $data['img'] = $this->ImageDataURL();
         $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
         return str_replace('/*__DATA__*/null', (string) $json, (string) file_get_contents(__DIR__ . '/tile.html'));
+    }
+
+    /**
+     * Announcement interface v1 (used by announcement modules such as "Info Announcements").
+     * $Context: morning, noon, evening or now. Morning, noon and now report today, evening reports tomorrow.
+     * Only own allergens (all if none is ticked) with load > 0; nothing if none is loaded.
+     * Returns JSON {"version":1,"source":…,"items":[{"topic","text","severity" 0 info/1 notice/2 alert,"reason"}]}.
+     */
+    public function GetAnnouncement(string $Context): string
+    {
+        $day = strtolower(trim($Context)) === 'evening' ? 1 : 0;
+        $forecast = $this->Forecast();
+        $items = [];
+        if (isset($forecast['days'][$day])) {
+            $allergens = $forecast['allergens'];
+            if ($this->MyAllergens() !== []) {
+                $allergens = array_filter($allergens, fn ($a) => !empty($a['mine']));
+            }
+            $loaded = array_values(array_filter($allergens, fn ($a) => ($a['levels'][$day] ?? 0) > 0));
+            usort($loaded, fn ($a, $b) => $b['levels'][$day] <=> $a['levels'][$day]);
+            $parts = [];
+            foreach ($loaded as $allergen) {
+                $short = $this->ShortTitle($allergen['title']);
+                if (!isset($parts[$short])) {
+                    $parts[$short] = $short . ' ' . $this->LevelName($allergen['levels'][$day]);
+                }
+            }
+            if ($parts !== []) {
+                $max = (int) $loaded[0]['levels'][$day];
+                $format = $day === 0 ? 'Pollen today: %s.' : 'Pollen tomorrow: %s.';
+                $items[] = [
+                    'topic'    => 'pollen',
+                    'text'     => sprintf($this->Translate($format), implode(', ', array_slice(array_values($parts), 0, 6))),
+                    'severity' => $max >= 3 ? 2 : ($max === 2 ? 1 : 0),
+                    'reason'   => $max >= 3 ? $this->Translate('Pollen') : ''
+                ];
+            }
+        }
+        return (string) json_encode(['version' => 1, 'source' => IPS_GetName($this->InstanceID), 'items' => $items], JSON_UNESCAPED_UNICODE);
     }
 
     /** Loads the forecast from polleninformation.at and updates variables and tiles. */
@@ -359,6 +401,21 @@ class PollenForecast extends IPSModule
         }
         $parts = preg_split('/[,;\n]+/', $this->Lower($raw)) ?: [];
         return array_values(array_filter(array_map('trim', $parts), fn ($p) => $p !== ''));
+    }
+
+    /** True if ticks were saved without allergen names (list column without edit field, versions up to 1.23). */
+    private function MyAllergensLost(): bool
+    {
+        $rows = json_decode($this->ReadPropertyString('MyAllergens'), true);
+        if (!is_array($rows)) {
+            return false;
+        }
+        foreach ($rows as $row) {
+            if (is_array($row) && !empty($row['Mine']) && trim((string) ($row['Name'] ?? '')) === '') {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** True if the allergen is one of the own allergens (same short name, or part of the name for typed text). */

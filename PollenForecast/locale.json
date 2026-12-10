@@ -2,6 +2,9 @@
     "translations": {
         "de": {
             "Data interface of polleninformation.at": "Datenschnittstelle von polleninformation.at",
+            "Versions up to 1.23 did not save the allergen names. Please tick your allergens again and apply the changes.": "Versionen bis 1.23 haben die Allergen-Namen nicht gespeichert. Bitte die eigenen Allergene neu anhaken und Änderungen übernehmen.",
+            "Pollen today: %s.": "Pollen heute: %s.",
+            "Pollen tomorrow: %s.": "Pollen morgen: %s.",
             "A personal API key is required. Request it free of charge for non-commercial use at www.polleninformation.at (data interface, request an API key).": "Ein persönlicher API-Key ist nötig. Für nicht kommerzielle Nutzung kostenlos auf www.polleninformation.at anfordern (Datenschnittstelle, API-Key anfordern).",
             "API key": "API-Key",
             "Country": "Land",

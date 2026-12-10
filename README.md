@@ -90,6 +90,18 @@ Layouts of the instance tile (property "Layout of the instance tile"), shown in 
 
 `bool POLAT_Update(int $InstanceID);` – loads the forecast now.
 
+`string POLAT_GetAnnouncement(int $InstanceID, string $Context);` – announcement interface v1 for announcement modules
+(e.g. "Info Announcements"). `$Context`: `morning`, `noon`, `now` = today, `evening` = tomorrow. Returns JSON:
+
+```json
+{"version":1,"source":"Pollen","items":[{"topic":"pollen","text":"Pollen today: Grasses high, Birch low.","severity":2,"reason":"Pollen"}]}
+```
+
+Only your own allergens (none ticked: all) with load; without load `items` is empty.
+`severity`: 0 info, 1 notice (moderate), 2 alert (high/very high).
+
+From 1.24 the list "My allergens" also saves the names (up to 1.23 they were lost – tick them once again).
+
 ### 8. Data source and terms of use
 
 Data: Austrian Pollen Information Service, www.polleninformation.at. The data may only be used non-commercially; when

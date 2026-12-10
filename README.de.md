@@ -90,6 +90,18 @@ Layouts der Instanzkachel (Eigenschaft „Layout der Instanzkachel“), hier in 
 
 `bool POLAT_Update(int $InstanceID);` – lädt die Vorhersage sofort.
 
+`string POLAT_GetAnnouncement(int $InstanceID, string $Context);` – Durchsage-Schnittstelle v1 für Durchsage-Module
+(z. B. „Infodurchsagen“). `$Context`: `morning`, `noon`, `now` = heute, `evening` = morgen. Liefert JSON:
+
+```json
+{"version":1,"source":"Pollenflug","items":[{"topic":"pollen","text":"Pollen heute: Gräser hoch, Birke gering.","severity":2,"reason":"Pollen"}]}
+```
+
+Nur die eigenen Allergene (ohne Häkchen: alle) mit Belastung; ohne Belastung ist `items` leer.
+`severity`: 0 Info, 1 Hinweis (mäßig), 2 auffällig (hoch/sehr hoch).
+
+Ab 1.24 speichert die Liste „Meine Allergene“ auch die Namen (bis 1.23 gingen sie verloren – Häkchen einmal neu setzen).
+
 ### 8. Datenquelle und Nutzungsbedingungen
 
 Daten: Österreichischer Polleninformationsdienst, www.polleninformation.at. Die Daten dürfen nur nicht kommerziell
