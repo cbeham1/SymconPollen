@@ -106,3 +106,13 @@ From 1.24 the list "My allergens" also saves the names (up to 1.23 they were los
 
 Data: Austrian Pollen Information Service, www.polleninformation.at. The data may only be used non-commercially; when
 shown publicly the source has to be named (the tiles do this). Please keep the update interval at a few hours (fair use).
+
+## Donation
+
+If you like the module and want to say thanks, I'd be happy about a small donation – completely voluntary, with no claim to anything in return or to support.
+
+[☕ Donate via PayPal](https://www.paypal.com/donate/?business=cbeham%40engineeringplatform.at&currency_code=EUR)
+
+## License
+
+Free for private, non-commercial use: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (attribution, non-commercial, share alike). Commercial use only by arrangement with the author. Versions released before this change remain available under the MIT License.

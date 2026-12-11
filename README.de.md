@@ -107,3 +107,13 @@ Ab 1.24 speichert die Liste „Meine Allergene“ auch die Namen (bis 1.23 ginge
 Daten: Österreichischer Polleninformationsdienst, www.polleninformation.at. Die Daten dürfen nur nicht kommerziell
 genutzt werden; bei öffentlicher Anzeige ist die Quelle zu nennen (die Kacheln tun das). Das Abrufintervall bitte bei
 einigen Stunden belassen (Fair Use).
+
+## Spenden
+
+Falls dir das Modul gefällt und du dich bedanken möchtest, freue ich mich über eine kleine Spende – völlig freiwillig, ohne Anspruch auf Gegenleistung oder Support.
+
+[☕ Spenden via PayPal](https://www.paypal.com/donate/?business=cbeham%40engineeringplatform.at&currency_code=EUR)
+
+## Lizenz
+
+Kostenlos für die private, nicht kommerzielle Nutzung: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (Namensnennung, nicht kommerziell, Weitergabe unter gleichen Bedingungen). Gewerbliche Nutzung nur nach Absprache. Bereits veröffentlichte ältere Versionen bleiben unter der MIT-Lizenz.
