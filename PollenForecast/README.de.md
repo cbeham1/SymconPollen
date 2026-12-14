@@ -26,7 +26,7 @@ Länder: AT, CH, DE, ES, FR, GB, IT, LV, LT, PL, SE, TR und UA.
 
 ### 2. Voraussetzungen
 
-- Symcon 7.0 oder neuer
+- Symcon 7.1 oder neuer
 - Persönlicher API-Key von polleninformation.at – für nicht kommerzielle Nutzung kostenlos, anfordern unter
   [Datenschnittstelle → API-Key anfordern](https://www.polleninformation.at/datenschnittstelle)
 
