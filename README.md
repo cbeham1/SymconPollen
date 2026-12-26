@@ -82,7 +82,7 @@ Layouts of the instance tile (property "Layout of the instance tile"), shown in 
 
 ![Banner](docs/kachel-banner.jpg)
 
-**Year wheel** – flowering seasons as rings, pointer at today, location map in the centre
+**Year wheel** – flowering seasons as rings, pointer at today, location map in the centre. With pollen load (from 1.28): large wheel on the left, on the right the days with allergy risk and allergens over the whole height – your own always, others when loaded, the rest on tap
 
 ![Year wheel](docs/kachel-jahresrad.jpg)
 

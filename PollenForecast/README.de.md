@@ -82,7 +82,7 @@ Layouts der Instanzkachel (Eigenschaft „Layout der Instanzkachel“), hier in 
 
 ![Banner](../docs/kachel-banner.jpg)
 
-**Jahresrad** – Blütezeiten als Ringe, Zeiger auf heute, Standortkarte in der Mitte
+**Jahresrad** – Blütezeiten als Ringe, Zeiger auf heute, Standortkarte in der Mitte. Bei Pollenflug (ab 1.28): großes Rad links, rechts über die ganze Höhe die Tage mit Allergierisiko und den Allergenen – die eigenen immer, andere bei Belastung, der Rest auf Tippen
 
 ![Jahresrad](../docs/kachel-jahresrad.jpg)
 

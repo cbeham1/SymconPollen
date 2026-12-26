@@ -170,6 +170,25 @@ svg.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-w
 @container (max-width:800px){.r3{font-size:1em;gap:.8em}.days.d2>div{padding:.5em .7em .8em}.days.d2 .dr{display:none}}
 @container (max-aspect-ratio:4/5){.l3{grid-template-columns:1fr;justify-items:center;align-content:start}.wbox{height:min(48cqh,86cqw);max-width:none}.r3{width:100%}}
 
+/* layout 3 with pollen load: large wheel left, table of the days right over the whole height */
+.y3{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);gap:2.2cqw;padding:14px 1.4cqw .3em;font-size:clamp(11px,min(1.5cqw,2.9cqh),28px)}
+.yl{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;padding-top:calc(var(--top) - 14px)}
+.yl .wbox{height:auto;width:min(43cqw,calc(100cqh - var(--top) - 6.4em));max-width:none;max-height:none;margin:-.8em 0}
+.yl .ht.hx{text-align:center;max-width:100%}.yl .hx .lv{font-size:1.7em;justify-content:center}.yl .hx .hn{font-size:1em}
+.yl .rmap .pin{font-style:normal;width:34%}.yl .rmap .pin b{font-size:clamp(18px,7cqh,64px)}
+.yr{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.6em}
+.y3 .more{flex:none;font-size:.85em}
+.ya{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:grid;grid-template-columns:minmax(0,12.4em) repeat(var(--n),minmax(3.6em,1fr));gap:.35em .45em}
+.ya .h{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--box2);border-radius:.6em;border-bottom:.35em solid var(--c);padding:.45em .2em .4em;line-height:1.1;min-width:0}
+.ya .h b{font-size:1.45em;font-weight:800}.ya .h span{font-size:.95em;opacity:.85}
+.ya .h i{font-style:normal;font-size:3em;font-weight:800;color:var(--c);line-height:1.1}.ya .h em{font-style:normal;font-weight:700;color:var(--c);white-space:nowrap}
+.ya .h0{display:flex;flex-direction:column;justify-content:flex-end;color:var(--sub);font-weight:600;padding:0 0 .6em .3em}
+.ya .a{display:flex;align-items:center;gap:.5em;min-width:0;font-size:1.08em;font-weight:600;padding-left:.2em;border-bottom:1px solid var(--line)}
+.ya .a svg{color:var(--cc)}.ya .a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ya .v{display:flex;align-items:center;justify-content:center;border-radius:.5em;background:var(--box);color:var(--sub);min-width:0;font-weight:700;white-space:nowrap}
+.ya .v.on{background:var(--c);color:#14181c}
+.pt.vl .ya .h i,.pt.vl .ya .h em{color:color-mix(in srgb,var(--c) 62%,#000)}
+@container (max-aspect-ratio:1/1){.y3{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);font-size:clamp(11px,min(2.7cqw,1.9cqh),24px)}.yl .wbox{width:min(70cqw,36cqh)}}
 /* course of the day */
 .hr{flex:0 0 auto}
 .hr .tt{font-size:.8em;color:var(--sub);margin-bottom:.3em}
@@ -250,12 +269,12 @@ function ringHtml(quiet, risk) {
 
 let SHOWALL = false;
 
-// year wheel: typical season of up to 6 allergens (own ones, otherwise the next ones) as rings, needle = today
-function wheelHtml(quiet, risk, c) {
+// year wheel: typical season of up to max allergens (own ones, otherwise the next ones) as rings, needle = today
+function wheelHtml(quiet, risk, max) {
   const inS = a => a.from <= a.to ? (D.month >= a.from && D.month <= a.to) : (D.month >= a.from || D.month <= a.to);
   let list = (D.allergens || []).filter(a => a.from > 0 && (!D.hasMine || a.mine));
   list.sort((a, b) => (inS(b) ? 1 : 0) - (inS(a) ? 1 : 0) || ((a.from - D.month + 12) % 12) - ((b.from - D.month + 12) % 12));
-  list = list.slice(0, 6);
+  list = list.slice(0, max);
   const cx = 120, cy = 120, P = (r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
   const ang = m => (m - 1) / 12 * 2 * Math.PI;
   const arc = (r, f, t) => {
@@ -286,6 +305,28 @@ function wheelHtml(quiet, risk, c) {
   return '<div class="wbox">' + s + '</svg><div class="wc">' + ringHtml(quiet, risk) + '</div></div>';
 }
 
+// layout 3 with pollen load: days, risk and allergens beside the wheel; own allergens plus others with load, the rest on request
+function sideHtml() {
+  const days = D.days, name = a => short(a.title), top = a => Math.max(...a.levels);
+  const word = r => esc(T(LV[riskLevel(r)]));
+  let all = (D.allergens || []).slice();
+  if (D.onlyLoaded) all = all.filter(a => top(a) > 0);
+  all.sort((a, b) => (D.hasMine ? (b.mine ? 1 : 0) - (a.mine ? 1 : 0) : 0) || top(b) - top(a) || a.from - b.from || name(a).localeCompare(name(b)));
+  const main = D.hasMine ? all.filter(a => a.mine || top(a) > 0) : all, list = SHOWALL ? all : main, hidden = all.length - main.length;
+  let h = '<div class="ya" style="--n:' + days.length + ';grid-template-rows:auto repeat(' + Math.max(1, list.length) + ',minmax(1.9em,1fr))"><div class="h0">' + esc(T('Allergy risk')) + '</div>';
+  days.forEach((d, i) => {
+    const l = D.labels[i];
+    h += '<div class="h" title="' + esc(l.long || l.name) + '" style="--c:' + (d.risk > 0 ? col(riskLevel(d.risk)) : 'var(--calm)') + '"><b>' + esc(l.date) + '</b><span>' + esc(l.name) + '</span><i>' + (d.risk ?? '–') + '</i><em>' + word(d.risk) + '</em></div>';
+  });
+  if (!list.length) h += '<div class="a" style="grid-column:1/-1">' + esc(T('No pollen load')) + '</div>';
+  list.forEach(a => {
+    h += '<div class="a" title="' + esc(a.title + ' ' + season(a)) + '" style="--cc:var(--' + (a.cat || 'herb') + ')">' + icon(a.cat) + '<span>' + esc(name(a)) + '</span></div>';
+    a.levels.forEach(l => { h += '<div class="v' + (l > 0 ? ' on' : '') + '" style="--c:' + col(l) + '">' + (l > 0 ? esc(T(LV[l])) : '–') + '</div>'; });
+  });
+  h += '</div>';
+  if (hidden > 0) h += '<div class="more" onclick="SHOWALL=!SHOWALL;render()">' + esc(SHOWALL ? T('Show only my allergens') : '+ ' + hidden + ' ' + T('more allergens')) + '</div>';
+  return h;
+}
 function render() {
   if (!D) return;
   const pt = document.getElementById('pt');
@@ -304,6 +345,7 @@ function render() {
   // layout: 0 classic (photo behind the tile), 1 calm (plain), 2 banner (photo strip), 3 year wheel
   const L = [0, 1, 2, 3].includes(D.layout) ? D.layout : 0;
   pt.dataset.layout = L;
+  const side = L === 3 && !quiet && days.length > 0;
   let head;
   if (quiet) {
     head = '<div class="lv">' + esc(T('No pollen flight')) + '</div><div class="hn">' + esc(T('No pollen load in the next days')) + '</div>';
@@ -330,14 +372,18 @@ function render() {
   } else if (L === 2) {
     h = '<div class="hb' + (IMG ? '' : ' art') + '">' + (IMG ? '<div class="hbi" style="background-image:url(\'' + IMG + '\')"></div>' : art())
       + '<div class="hbt" style="--c:' + c + '">' + ringHtml(quiet, risk) + '<div class="hbc"><div class="ht hx">' + head + '</div>' + chips + '</div></div></div><div class="body">';
+  } else if (side) {
+    h = '<div class="y3"><div class="yl" style="--c:' + c + '">' + wheelHtml(quiet, risk, 8) + '<div class="ht hx">' + head + '</div></div><div class="yr">' + sideHtml() + '</div></div><div class="body" style="flex:none;padding:.2em 1em .5em">';
   } else {
-    h = '<div class="body l3"><div class="w3" style="--c:' + c + '">' + wheelHtml(quiet, risk, c) + '</div><div class="r3"><div class="ht hx">' + head + '</div>'
+    h = '<div class="body l3"><div class="w3" style="--c:' + c + '">' + wheelHtml(quiet, risk, 6) + '</div><div class="r3"><div class="ht hx">' + head + '</div>'
       + (quiet && days.length ? dayCards(days.length).replace('class="days"', 'class="days d2"') : '') + chips + '</div></div><div class="body">';
   }
   if (D.error) h += '<div class="err">' + esc(D.error) + '</div>';
 
   if (!days.length) {
     if (!D.error) h += '<div class="empty">' + esc(T('No data yet')) + '</div>';
+  } else if (side) {
+    // days and allergens are already beside the wheel
   } else if (quiet) {
     if (L !== 3) h += dayCards(days.length);
     const nextIds = (D.next || []).filter(n => !n.in).map(n => n.title);
