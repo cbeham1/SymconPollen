@@ -64,9 +64,9 @@ Module Store: search for "Pollenflug" or "Pollen Forecast". Then add an instance
 ### 6. Tiles
 
 - **Instance tile**: add the instance itself to the tile visualization.
-- **Status tile**: link the variable "Status tile" – small tile with the allergy risk ring, the three main allergens and tomorrow.
+- **Status tile**: link the variable "Status tile" – location map with a leaf in the status color, load level with scale, the next days and the three main allergens (new design from 1.30).
 
-<img src="docs/statuskachel.jpg" alt="Status tile" width="300">
+<img src="docs/statuskachel.jpg" alt="Status tile" width="500">
 
 Layouts of the instance tile (property "Layout of the instance tile"), shown in the winter view without pollen with the pollen calendar (German UI):
 
