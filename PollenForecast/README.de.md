@@ -64,7 +64,7 @@ Module Store: nach „Pollenflug“ suchen. Danach eine Instanz „Pollen Foreca
 ### 6. Kacheln
 
 - **Instanzkachel**: die Instanz selbst in die Kachel-Visualisierung aufnehmen.
-- **Statuskachel**: die Variable „Statuskachel“ verlinken – Standortkarte mit Blatt in Statusfarbe, Belastungsstufe mit Skala, die nächsten Tage und die drei stärksten Allergene (neu gestaltet ab 1.30).
+- **Statuskachel**: die Variable „Statuskachel“ verlinken – Skala als Bogen mit Blatt in Statusfarbe am Standort, blasse Karte im Hintergrund, darunter Belastungsstufe, die nächsten Tage und die drei stärksten Allergene (neu gestaltet ab 1.31).
 
 <img src="../docs/statuskachel.jpg" alt="Statuskachel" width="500">
 

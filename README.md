@@ -64,7 +64,7 @@ Module Store: search for "Pollenflug" or "Pollen Forecast". Then add an instance
 ### 6. Tiles
 
 - **Instance tile**: add the instance itself to the tile visualization.
-- **Status tile**: link the variable "Status tile" – location map with a leaf in the status color, load level with scale, the next days and the three main allergens (new design from 1.30).
+- **Status tile**: link the variable "Status tile" – scale arc with a leaf in the status color at the location, pale map in the background, below the load level, the next days and the three main allergens (new design from 1.31).
 
 <img src="docs/statuskachel.jpg" alt="Status tile" width="500">
 

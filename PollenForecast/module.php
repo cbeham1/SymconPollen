@@ -755,7 +755,7 @@ class PollenForecast extends IPSModule
         ]));
     }
 
-    /** Compact status tile: location map fading into the card, load level with scale, the next days and the main (or next) allergens. */
+    /** Status tile: scale arc with the leaf at the location, a very pale location map behind it, below the level, the next days and the allergens. */
     private function StatusTileHTML(array $forecast): string
     {
         $e = fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
@@ -765,25 +765,12 @@ class PollenForecast extends IPSModule
         $quiet = $days !== [] && $this->IsQuiet($forecast);
         $color = $quiet ? '#5fb37a' : self::LEVEL_COLORS[$level];
 
-        // head: load level of today with the risk as number and as scale
-        $number = '';
-        $scale = '';
-        if ($days === []) {
-            $headline = $this->Translate('No data yet');
-        } elseif ($quiet) {
-            $headline = $this->Translate('No pollen flight');
-        } else {
-            $headline = $this->LevelName($level);
-            $number = '<div class="nr">' . (int) $today . '<small>/10</small></div>';
-            for ($i = 1; $i <= 10; $i++) {
-                $scale .= '<i' . ($i <= (int) $today ? ' class="on"' : '') . '></i>';
-            }
-            $scale = '<div class="sc">' . $scale . '</div>';
-        }
+        // text below the arc
+        $headline = $days === [] ? $this->Translate('No data yet') : ($quiet ? $this->Translate('No pollen flight') : $this->LevelName($level));
         $status = $this->GetStatus();
         $sub = $status >= 200 ? $this->StatusText($status) : ($quiet ? $this->Translate('No pollen load in the next days') : '');
 
-        // the following days
+        // the following days as small rings
         $next = '';
         if ($days !== [] && !$quiet) {
             foreach ($this->DayLabels(count($days)) as $index => $label) {
@@ -792,28 +779,25 @@ class PollenForecast extends IPSModule
                 }
                 $risk = $days[$index]['risk'];
                 $l = $this->RiskLevel($risk);
-                $next .= '<div style="--k:' . self::LEVEL_COLORS[$l] . '"><span>' . $e($label['name']) . '</span><b>' . ($risk ?? '–') . '</b><em>'
-                    . $e($this->LevelName($l)) . '</em></div>';
+                $next .= '<div style="--k:' . self::LEVEL_COLORS[$l] . '" title="' . $e($this->LevelName($l)) . '"><span>' . $e($label['name']) . '</span><b>' . ($risk ?? '–') . '</b></div>';
             }
             $next = $next === '' ? '' : '<div class="dy">' . $next . '</div>';
         }
 
-        // chips: next allergens (off-season) or main allergens with their level
+        // chips: next allergens (off-season) or main allergens in the color of their level
         $chips = '';
-        $caption = '';
         if ($quiet) {
-            foreach ($this->NextSeason($forecast['allergens']) as $entry) {
-                $c = self::CATEGORY_COLORS[$entry['cat']] ?? self::CATEGORY_COLORS['herb'];
-                $chips .= '<span style="--k:' . $c . '">' . $this->Icon($entry['cat']) . '<b>' . $e($entry['title']) . '</b><em>' . $e($entry['when']) . '</em></span>';
+            foreach (array_slice($this->NextSeason($forecast['allergens']), 0, 3) as $entry) {
+                $chips .= '<span style="--k:' . (self::CATEGORY_COLORS[$entry['cat']] ?? self::CATEGORY_COLORS['herb']) . '">' . $this->Icon($entry['cat'])
+                    . $e($entry['title']) . ' <em>' . $e($entry['when']) . '</em></span>';
             }
-            $caption = $chips === '' ? '' : '<div class="nl">' . $e($this->Translate('Next:')) . '</div>';
         } else {
             $loaded = array_filter($forecast['allergens'], fn ($a) => ($a['levels'][0] ?? 0) > 0);
             usort($loaded, fn ($a, $b) => $b['levels'][0] <=> $a['levels'][0]);
             foreach (array_slice($loaded, 0, 3) as $allergen) {
                 $l = $allergen['levels'][0];
-                $chips .= '<span style="--k:' . self::LEVEL_COLORS[$l] . '">' . $this->Icon($allergen['cat']) . '<b>' . $e($this->ShortTitle($allergen['title']))
-                    . '</b><em>' . $e($this->LevelName($l)) . '</em></span>';
+                $chips .= '<span style="--k:' . self::LEVEL_COLORS[$l] . '" title="' . $e($this->LevelName($l)) . '">' . $this->Icon($allergen['cat'])
+                    . $e($this->ShortTitle($allergen['title'])) . '</span>';
             }
         }
         $chips = $chips === '' ? '' : '<div class="cs">' . $chips . '</div>';
@@ -829,63 +813,73 @@ class PollenForecast extends IPSModule
             $fx = max(0.05, min(0.95, (float) $cache['fx']));
             $fy = max(0.05, min(0.95, (float) $cache['fy']));
             $size = 'max(' . round(50 / min($fx, 1 - $fx), 1) . 'cqw,' . round(50 / min($fy, 1 - $fy), 1) . 'cqh)';
-            $map = '<div class="tl" style="--s:' . $size . ';left:calc(50% - ' . round($fx, 4) . '*var(--s));top:calc(50% - ' . round($fy, 4) . '*var(--s))">' . $tiles . '</div>';
+            $map = '<div class="mk"><div class="tl" style="--s:' . $size . ';left:calc(50% - ' . round($fx, 4) . '*var(--s));top:calc(50% - ' . round($fy, 4) . '*var(--s))">'
+                . $tiles . '</div></div><small>© OpenStreetMap</small>';
         }
-        $map = '<div class="mp' . ($map === '' ? ' no' : '') . '"><div class="mk">' . $map . '</div><i class="pn">' . $this->Icon('calm') . '</i>'
-            . ($map === '' ? '' : '<small>© OpenStreetMap</small>') . '</div>';
 
-        $dark = '--map:saturate(.75) brightness(.8);--fg:#eef2f6;--sub:#a3adb8;--card:#26282c;--box:rgba(255,255,255,.055);--off:rgba(255,255,255,.13);--ink:' . $color . ';--mix:#fff 0%';
-        $light = '--map:saturate(.8);--fg:#1f2933;--sub:#5d6873;--card:#f7f9fb;--box:rgba(0,0,0,.045);--off:rgba(0,0,0,.12);--ink:color-mix(in srgb,' . $color . ' 62%,#000);--mix:#000 38%';
+        // arc with 40 marks (270°), waves and leaf in the middle, the number in the gap at the bottom
+        $arc = '<svg class="ga" viewBox="0 0 300 300">';
+        for ($i = 0; $i < 40; $i++) {
+            $value = $i / 39 * 10;
+            $on = !$quiet && (int) $today > 0 && $value <= (int) $today;
+            $angle = deg2rad(-225 + $i * 270 / 39);
+            $inner = $on ? 113 : 121;
+            $arc .= sprintf(
+                '<line x1="%.1F" y1="%.1F" x2="%.1F" y2="%.1F"%s/>',
+                150 + 138 * cos($angle),
+                150 + 138 * sin($angle),
+                150 + $inner * cos($angle),
+                150 + $inner * sin($angle),
+                $on ? ' style="stroke:' . self::LEVEL_COLORS[$this->RiskLevel(max(1, (int) ceil($value)))] . '"' : ''
+            );
+        }
+        $arc .= '<circle cx="150" cy="150" r="82" class="wa" opacity=".3"/><circle cx="150" cy="150" r="60" class="wa" opacity=".65"/>'
+            . '<circle cx="150" cy="150" r="38" class="pn"/><g class="lf" transform="translate(125.5 125.5) scale(2.04)">' . self::ICONS['calm'] . '</g>'
+            . ($days === [] || $quiet ? '' : '<text x="150" y="277" class="nr">' . (int) $today . '<tspan class="te" dx="3">/10</tspan></text>') . '</svg>';
+
+        $dark = '--fg:#eef2f6;--sub:#a9b3bd;--card:#232529;--off:rgba(255,255,255,.15);--leaf:#14211a;--mix:#fff 12%;'
+            . '--map:invert(1) hue-rotate(180deg) saturate(.3);--mo:.17';
+        $light = '--fg:#17212b;--sub:#5a6672;--card:#fbfcfd;--off:rgba(23,33,43,.13);--leaf:#fff;--mix:#000 36%;--map:saturate(.4);--mo:.26';
         $theme = $this->ReadPropertyInteger('TileTheme');
-        $vars = '.pw{' . ($theme === 2 ? $light : $dark) . '}';
+        $vars = '.pw{--c:' . $color . ';' . ($theme === 2 ? $light : $dark) . '}';
         if ($theme === 0) {
             $vars .= '@media (prefers-color-scheme: light){.pw:not(.vd){' . $light . '}}.pw.vl{' . $light . '}';
         }
         $css = '<style>'
             . 'html,body{margin:0;height:100%;background:transparent;font-family:"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}'
-            . '.pw{position:relative;height:100%;min-height:120px;container:pw/size;border-radius:12px;color:var(--fg);background:var(--card);overflow:hidden}'
-            . '.pw *{box-sizing:border-box}'
-            . '.px{position:absolute;inset:0;display:flex;flex-direction:column;border-top:3px solid ' . $color . ';border-radius:12px}'
-            // map
-            . '.mp{position:relative;flex:1 1 0;min-height:0;container-type:size}'
-            . '.mk{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}'
-            . '.mp.no .mk{background:radial-gradient(circle at 50% 50%,' . $color . '40,transparent 70%)}'
-            . '.tl{position:absolute;width:var(--s);height:var(--s)}.tl img{position:absolute;width:50%;height:50%;filter:var(--map)}'
-            . '.pn{position:absolute;left:50%;top:50%;width:clamp(26px,min(24cqw,34cqh),72px);aspect-ratio:1;transform:translate(-20.8%,-79.2%)}'
-            . '.pn .ic{display:block;width:100%;height:100%;stroke:' . $color . ';stroke-width:2.3;filter:drop-shadow(0 0 1.3px #fff) drop-shadow(0 0 1.3px #fff) drop-shadow(0 2px 3px rgba(0,0,0,.6))}'
-            . '.pn path:first-child{fill:' . $color . '59}'
-            . '.mp small{position:absolute;right:6px;top:6px;font-size:8px;line-height:1;padding:2px 4px;border-radius:3px;background:rgba(255,255,255,.72);color:#333}'
-            // text
-            . '.ct{flex:none;display:flex;flex-direction:column;gap:clamp(6px,2.4cqmin,14px);padding:0 clamp(12px,5cqmin,22px) clamp(12px,5cqmin,20px)}'
-            . '.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:.6em}'
-            . '.lb{font-size:clamp(11px,3.8cqmin,15px);font-weight:600;color:var(--sub)}'
-            . '.lv{font-size:clamp(20px,10cqmin,40px);font-weight:700;line-height:1.1;color:var(--ink)}.lv.t{font-size:clamp(17px,7.6cqmin,30px)}'
-            . '.nr{font-size:clamp(24px,13cqmin,52px);font-weight:700;line-height:.95;white-space:nowrap}.nr small{font-size:.42em;font-weight:600;color:var(--sub)}'
-            . '.sb{font-size:clamp(11px,3.8cqmin,15px);color:var(--sub)}'
-            . '.sc{display:flex;gap:3px}.sc i{flex:1;height:clamp(5px,1.9cqmin,8px);border-radius:4px;background:var(--off)}.sc i.on{background:' . $color . '}'
-            . '.dy{display:flex;gap:clamp(5px,2cqmin,9px)}'
-            . '.dy div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:.45em .2em .5em;border-radius:9px;background:var(--box);font-size:clamp(10px,3.5cqmin,14px);line-height:1.25}'
-            . '.dy span{color:var(--sub)}.dy b{font-size:1.7em;line-height:1.15;color:color-mix(in srgb,var(--k),var(--mix))}.dy em{font-style:normal;font-weight:600}'
-            . '.nl{font-size:clamp(10px,3.4cqmin,13px);font-weight:600;color:var(--sub);margin-bottom:-.3em}'
-            . '.cs{display:flex;flex-direction:column;gap:clamp(4px,1.6cqmin,7px);font-size:clamp(12px,4cqmin,16px)}'
-            . '.cs>span{display:flex;align-items:center;gap:.45em;min-width:0;line-height:1.3}.cs b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
-            . '.cs em{margin-left:auto;font-style:normal;font-weight:600;white-space:nowrap;color:color-mix(in srgb,var(--k),var(--mix))}'
-            . '.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:color-mix(in srgb,var(--k,' . $color . '),var(--mix));stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}'
-            // wide: map on the left; low tiles drop the details
-            . '@container pw (min-aspect-ratio:6/5){.px{flex-direction:row;align-items:stretch}.mp{flex:0 0 38%}.ct{flex:1;min-width:0;justify-content:center;padding:clamp(8px,4cqmin,18px) clamp(12px,5cqmin,24px)}'
-            . '.mk{-webkit-mask-image:linear-gradient(90deg,#000 60%,transparent);mask-image:linear-gradient(90deg,#000 60%,transparent)}.mp small{right:auto;left:6px;top:auto;bottom:6px}}'
-            . '@container pw (max-height:250px){.dy{display:none}.cs>span:nth-child(n+3){display:none}}'
-            . '@container pw (max-height:165px){.cs,.nl{display:none}}'
-            . '@container pw (max-aspect-ratio:6/5) and (max-height:330px){.cs,.nl{display:none}}'
             . $vars
+            . '.pw{position:relative;height:100%;min-height:120px;container:pw/size;border-radius:16px;color:var(--fg);background:var(--card);overflow:hidden}'
+            . '.pw *{box-sizing:border-box}'
+            . '.px{position:absolute;inset:0;display:flex;flex-direction:column}'
+            . '.mp{position:relative;flex:1 1 0;min-height:0;min-width:0;container-type:size}'
+            . '.mk{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}'
+            . '.tl{position:absolute;width:var(--s);height:var(--s)}.tl img{position:absolute;width:50.1%;height:50.1%;filter:var(--map)}.tl{opacity:var(--mo)}'
+            . '.mp small{position:absolute;right:7px;top:7px;font-size:8px;line-height:1;padding:2px 4px;border-radius:3px;color:var(--sub);opacity:.6}'
+            . '.ga{position:absolute;left:50%;top:50%;width:min(86cqw,95cqh);height:min(86cqw,95cqh);transform:translate(-50%,-50%);stroke-linecap:round;stroke-linejoin:round}'
+            . '.ga line{stroke:var(--off);stroke-width:6.5}.ga .wa{fill:none;stroke:var(--c);stroke-width:2.2}'
+            . '.ga .pn{fill:var(--c);stroke:var(--card);stroke-width:5}.ga .lf{fill:none;stroke:var(--leaf);stroke-width:1.8}'
+            . '.ga .nr{font-size:66px;font-weight:700;letter-spacing:-2px;text-anchor:middle;fill:var(--fg)}.ga .te{font-size:21px;font-weight:600;letter-spacing:0;fill:var(--sub)}'
+            . '.ct{flex:none;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,2.8cqmin,13px);padding:0 clamp(10px,4cqmin,20px) clamp(10px,4.4cqmin,20px);text-align:center}'
+            . '.lv{font-size:clamp(18px,8.4cqmin,36px);font-weight:700;line-height:1.1;color:color-mix(in srgb,var(--c),var(--mix))}'
+            . '.sb{font-size:clamp(11px,3.8cqmin,15px);color:var(--sub);margin-top:-.4em}'
+            . '.dy{display:flex;justify-content:center;gap:clamp(16px,9cqmin,44px)}.dy div{font-size:clamp(11px,3.7cqmin,15px);color:var(--sub)}'
+            . '.dy b{display:flex;align-items:center;justify-content:center;width:2.9em;height:2.9em;margin:.25em auto 0;font-size:1.15em;color:var(--fg);border-radius:50%;'
+            . 'border:.2em solid var(--k);background:color-mix(in srgb,var(--k) 15%,transparent)}'
+            . '.cs{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(4px,1.8cqmin,8px);font-size:clamp(11px,3.8cqmin,15px);font-weight:600}'
+            . '.cs span{display:inline-flex;align-items:center;gap:.4em;padding:.35em .85em .35em .6em;border-radius:2em;white-space:nowrap;background:color-mix(in srgb,var(--k) 24%,transparent)}'
+            . '.cs em{font-style:normal;font-weight:400;color:var(--sub)}'
+            . '.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:color-mix(in srgb,var(--k),var(--mix));stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}'
+            // wide: map with arc on the left; small tiles drop the details
+            . '@container pw (min-aspect-ratio:6/5){.px{flex-direction:row}.mp{flex:0 0 50%}.ct{flex:1;min-width:0;justify-content:center;padding:8px clamp(8px,4cqmin,20px)}'
+            . '.mk{-webkit-mask-image:linear-gradient(90deg,#000 65%,transparent);mask-image:linear-gradient(90deg,#000 65%,transparent)}.mp small{right:auto;left:7px;top:auto;bottom:7px}}'
+            . '@container pw (max-height:200px){.dy,.sb{display:none}}'
+            . '@container pw (max-aspect-ratio:6/5) and (max-height:400px){.cs{display:none}}'
+            . '@container pw (max-aspect-ratio:6/5) and (max-height:310px){.dy{display:none}}'
+            . '@container pw (max-aspect-ratio:6/5) and (max-height:240px){.sb{display:none}}'
             . '</style>';
 
-        return $css . '<div class="pw"><div class="px">' . $map . '<div class="ct"><div class="hd"><div>'
-            . '<div class="lb">' . $e($this->Translate($days === [] || $quiet ? 'Pollen' : 'Allergy risk')) . '</div>'
-            . '<div class="lv' . ($number === '' ? ' t' : '') . '">' . $e($headline) . '</div></div>' . $number . '</div>' . $scale
-            . ($sub !== '' ? '<div class="sb">' . $e($sub) . '</div>' : '')
-            . $next . $caption . $chips
-            . '</div></div></div>'
+        return $css . '<div class="pw"><div class="px"><div class="mp">' . $map . $arc . '</div><div class="ct"><div class="lv">' . $e($headline) . '</div>'
+            . ($sub !== '' ? '<div class="sb">' . $e($sub) . '</div>' : '') . $next . $chips . '</div></div></div>'
             . ($theme === 0 ? $this->ThemeScript('pw') : '');
     }
 
